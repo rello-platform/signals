@@ -2,6 +2,15 @@
 
 Release notes before v0.41.0 live in the commit messages of each version's PR (`git log --oneline`); this file starts at the version below.
 
+## v0.44.0
+
+Home Insight H-31, the stream stop (Nurture KA prompt 1353; key and class ruled by the Platform KA 2026-11-29). Not tagged: the Platform KA reviews before the tag.
+
+- Registers `home-scout.homeowner_stream_unsubscribed` (exact, active; `NEGATIVE`, weight 3, `LOW`, `goalShiftSemantics: false`). A homeowner stops only the monthly Home Insight email on the email-settings card (Home Scout HI-51); Rello HI-35 stores the stop (`LeadStreamPreference.unsubscribedAt`) and emits this. `NEGATIVE`, not `ENGAGEMENT`: a withdrawal must not raise the person's engagement score. Precedent: `newsletter-studio.email_unsubscribed` is `NEGATIVE`. Milder than a person-level stop, so weight 3 and `LOW`. No family: the one exact key. `NEGATIVE` is narrative-material by Rello's derived rule at any weight (`isNarrativeMaterial`), so Rello rebuilds the Lead Story on this signal.
+- New strict payload schema `homeScoutHomeownerStreamUnsubscribedDataSchema` (`src/schemas/home-scout.ts`): `{ stream }`, nothing else (neither `tenantId` nor `leadId`: a tenant never rides a signal payload, Rello takes it from the ApiKey and the lead from the envelope, as `homeowner_loan_corrected` does), `stream` exactly `"home-insight-monthly"`. Exports: `HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_SIGNAL_TYPE`, `HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM`, `homeScoutHomeownerStreamUnsubscribedDataSchema`, `HomeScoutHomeownerStreamUnsubscribedData`.
+- Counts: exact registry 383 → 384, active keys and `dist/signal-registry-keyset.json` exactKeys 375 → 376, family prefixes unchanged at 26.
+- Consumers: Rello re-pins in its HI-35 follow-up (the emitter).
+
 ## v0.43.0
 
 Home Insight HI-02 (spec `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/RELLO-HOME-INSIGHT/_SPEC-FEATURE.md` §9 HI-02, §14). Not tagged: the Platform KA reviews before the tag.

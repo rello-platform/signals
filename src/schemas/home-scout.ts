@@ -330,3 +330,37 @@ export const homeScoutHomeownerLoanCorrectedDataSchema = z
 
 export type HomeScoutHomeownerLoanCorrectionField = (typeof HOME_SCOUT_HOMEOWNER_LOAN_CORRECTION_FIELDS)[number];
 export type HomeScoutHomeownerLoanCorrectedData = z.infer<typeof homeScoutHomeownerLoanCorrectedDataSchema>;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// `home-scout.homeowner_stream_unsubscribed` (v0.44.0, Home Insight H-31)
+//
+// A homeowner stops ONE nurture stream — the monthly Home Insight email — on
+// the email-settings card (Home Scout HI-51). Rello stores the stop
+// (LeadStreamPreference.unsubscribedAt, HI-35) and emits this with exactly
+// { stream }: which stream was stopped, and nothing else.
+//
+// `.strict()`: an unknown key is refused. In particular neither `tenantId` nor
+// `leadId` rides the payload: a tenant never rides a signal payload — Rello
+// takes the tenant from the ApiKey and the lead from the signal envelope — the
+// same rule `home-scout.homeowner_loan_corrected` follows, whose schema refuses
+// both. An email address, a reason or a frequency is refused too: the signal
+// says a stream was stopped, never why or by what contact. `stream` is the one
+// literal Rello's HI-35 stores for this stream; it widens in a later version
+// when a second stream can be stopped.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_SIGNAL_TYPE =
+  "home-scout.homeowner_stream_unsubscribed" as const;
+
+/** The stream a stop applies to: the monthly Home Insight email. */
+export const HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM = "home-insight-monthly" as const;
+
+export const homeScoutHomeownerStreamUnsubscribedDataSchema = z
+  .object({
+    stream: z.literal(HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM),
+  })
+  .strict();
+
+export type HomeScoutHomeownerStreamUnsubscribedData = z.infer<
+  typeof homeScoutHomeownerStreamUnsubscribedDataSchema
+>;

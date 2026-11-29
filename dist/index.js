@@ -932,6 +932,25 @@ var EXACT_REGISTRY = {
     goalShiftSemantics: true,
     lifecycle: "active"
   },
+  // ── HOME INSIGHT H-31 (v0.44.0) ──
+  // A homeowner stops ONE nurture stream — the monthly Home Insight email — on
+  // the email-settings card (Home Scout HI-51; Rello HI-35 LeadStreamPreference
+  // .unsubscribedAt). Rello emits this when the stop is stored. NEGATIVE, not
+  // ENGAGEMENT (Platform KA ruling 2026-11-29): a withdrawal must not RAISE the
+  // person's engagement score at the moment they stepped back. Precedent:
+  // newsletter-studio.email_unsubscribed is NEGATIVE. Milder than a person-level
+  // stop (every other email still goes), so weight 3, priority LOW, and no goal
+  // shift. NEGATIVE is narrative-material by Rello's derived rule at any weight
+  // (isNarrativeMaterial), so the category, not the weight, decides that. Exact
+  // key, no family. Strict payload: { stream } and nothing else (a tenant never rides a payload).
+  "home-scout.homeowner_stream_unsubscribed": {
+    type: "home-scout.homeowner_stream_unsubscribed",
+    weight: 3,
+    category: "NEGATIVE",
+    priority: "LOW",
+    goalShiftSemantics: false,
+    lifecycle: "active"
+  },
   "home-scout.homeowner_magic_link_issued": {
     type: "home-scout.homeowner_magic_link_issued",
     weight: 3,
@@ -4330,6 +4349,11 @@ var homeScoutHomeownerLoanCorrectedDataSchema = z3.object({
   fields: z3.array(z3.enum(HOME_SCOUT_HOMEOWNER_LOAN_CORRECTION_FIELDS)).min(1, "at least one corrected field").max(HOME_SCOUT_HOMEOWNER_LOAN_CORRECTION_FIELDS.length).refine((f) => new Set(f).size === f.length, { error: "a field name appears twice" }),
   refinancedElsewhere: z3.boolean()
 }).strict();
+var HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_SIGNAL_TYPE = "home-scout.homeowner_stream_unsubscribed";
+var HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM = "home-insight-monthly";
+var homeScoutHomeownerStreamUnsubscribedDataSchema = z3.object({
+  stream: z3.literal(HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM)
+}).strict();
 
 // src/schemas/harvest-home.ts
 import { z as z4 } from "zod";
@@ -4565,6 +4589,8 @@ export {
   FAMILY_REGISTRY,
   HOME_SCOUT_HOMEOWNER_LOAN_CORRECTED_SIGNAL_TYPE,
   HOME_SCOUT_HOMEOWNER_LOAN_CORRECTION_FIELDS,
+  HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_SIGNAL_TYPE,
+  HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM,
   HOME_SCOUT_REALTOR_INTAKE_ERRORS,
   HOME_SCOUT_REALTOR_INTAKE_FORBIDDEN_FIELDS,
   HOME_SCOUT_REALTOR_INTAKE_INTENTS,
@@ -4595,6 +4621,7 @@ export {
   hhLeadIntakeDataSchema,
   homeReadyIntentTargetCrossedDataSchema,
   homeScoutHomeownerLoanCorrectedDataSchema,
+  homeScoutHomeownerStreamUnsubscribedDataSchema,
   homeScoutRealtorProspectIntakeReceivedDataSchema,
   homeScoutRealtorScenarioFactsSchema,
   homeScoutRealtorScenarioRequestSchema,

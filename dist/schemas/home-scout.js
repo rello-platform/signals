@@ -202,15 +202,23 @@ var homeScoutHomeownerLoanCorrectedDataSchema = z.object({
   fields: z.array(z.enum(HOME_SCOUT_HOMEOWNER_LOAN_CORRECTION_FIELDS)).min(1, "at least one corrected field").max(HOME_SCOUT_HOMEOWNER_LOAN_CORRECTION_FIELDS.length).refine((f) => new Set(f).size === f.length, { error: "a field name appears twice" }),
   refinancedElsewhere: z.boolean()
 }).strict();
+var HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_SIGNAL_TYPE = "home-scout.homeowner_stream_unsubscribed";
+var HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM = "home-insight-monthly";
+var homeScoutHomeownerStreamUnsubscribedDataSchema = z.object({
+  stream: z.literal(HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM)
+}).strict();
 export {
   HOME_SCOUT_HOMEOWNER_LOAN_CORRECTED_SIGNAL_TYPE,
   HOME_SCOUT_HOMEOWNER_LOAN_CORRECTION_FIELDS,
+  HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_SIGNAL_TYPE,
+  HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM,
   HOME_SCOUT_REALTOR_INTAKE_ERRORS,
   HOME_SCOUT_REALTOR_INTAKE_FORBIDDEN_FIELDS,
   HOME_SCOUT_REALTOR_INTAKE_INTENTS,
   HOME_SCOUT_REALTOR_PROSPECT_INTAKE_SIGNAL_TYPE,
   HOME_SCOUT_REALTOR_WORK_FOCUSES,
   homeScoutHomeownerLoanCorrectedDataSchema,
+  homeScoutHomeownerStreamUnsubscribedDataSchema,
   homeScoutRealtorProspectIntakeReceivedDataSchema,
   homeScoutRealtorScenarioFactsSchema,
   homeScoutRealtorScenarioRequestSchema,

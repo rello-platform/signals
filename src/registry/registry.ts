@@ -868,6 +868,25 @@ export const EXACT_REGISTRY: Record<ExactCanonicalSignalType, SignalTypeEntry> =
       goalShiftSemantics: true,
       lifecycle: "active",
     },
+    // ── HOME INSIGHT H-31 (v0.44.0) ──
+    // A homeowner stops ONE nurture stream — the monthly Home Insight email — on
+    // the email-settings card (Home Scout HI-51; Rello HI-35 LeadStreamPreference
+    // .unsubscribedAt). Rello emits this when the stop is stored. NEGATIVE, not
+    // ENGAGEMENT (Platform KA ruling 2026-11-29): a withdrawal must not RAISE the
+    // person's engagement score at the moment they stepped back. Precedent:
+    // newsletter-studio.email_unsubscribed is NEGATIVE. Milder than a person-level
+    // stop (every other email still goes), so weight 3, priority LOW, and no goal
+    // shift. NEGATIVE is narrative-material by Rello's derived rule at any weight
+    // (isNarrativeMaterial), so the category, not the weight, decides that. Exact
+    // key, no family. Strict payload: { stream } and nothing else (a tenant never rides a payload).
+    "home-scout.homeowner_stream_unsubscribed": {
+      type: "home-scout.homeowner_stream_unsubscribed",
+      weight: 3,
+      category: "NEGATIVE",
+      priority: "LOW",
+      goalShiftSemantics: false,
+      lifecycle: "active",
+    },
     "home-scout.homeowner_magic_link_issued": {
       type: "home-scout.homeowner_magic_link_issued",
       weight: 3,

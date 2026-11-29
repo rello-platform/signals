@@ -61,8 +61,9 @@ describe("tracking.hot.* — registry (v0.42.0 proposed)", () => {
     // v0.42.0: these four keys, so 378 → 382 exact, 370 → 374 active, families 25.
     // v0.43.0 (Home Insight HI-02, +1 exact, +1 family): home-scout.homeowner_loan_corrected
     // and the `rello.upsell.` family, so 382 → 383, 374 → 375, 25 → 26.
-    assert.equal(Object.keys(pkg.EXACT_REGISTRY).length, 383);
-    assert.equal(pkg.listActiveSignalTypes().length, 375);
+    // v0.44.0 (Home Insight H-31, +1 exact): home-scout.homeowner_stream_unsubscribed, so 383 → 384, 375 → 376, families stay 26.
+    assert.equal(Object.keys(pkg.EXACT_REGISTRY).length, 384);
+    assert.equal(pkg.listActiveSignalTypes().length, 376);
     assert.equal(Object.keys(pkg.FAMILY_REGISTRY).length, 26);
   });
 
