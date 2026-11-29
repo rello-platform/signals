@@ -131,7 +131,8 @@ describe("EXACT_REGISTRY — per-entry completeness", () => {
     // v0.41.0 (+1, PROPOSED): tracking.visit_summary (active — PLATFORM TRACKING S7-S), so 377→378.
     // v0.42.0 (+4, PROPOSED): the four tracking.hot.* types (active — PLATFORM TRACKING S8-A), so 378→382.
     // v0.43.0 (+1): home-scout.homeowner_loan_corrected (active — Home Insight HI-02), so 382→383.
-    assert.equal(Object.keys(EXACT_REGISTRY).length, 383);
+    // v0.44.0 (+1): home-scout.homeowner_stream_unsubscribed (active — Home Insight H-31 stream stop), so 383→384.
+    assert.equal(Object.keys(EXACT_REGISTRY).length, 384);
   });
 
   it("every entry declares weight(1-10) + category + goalShiftSemantics + lifecycle, and key matches .type", () => {
@@ -1121,7 +1122,8 @@ describe("listActiveSignalTypes", () => {
     // v0.41.0 (+1, PROPOSED): tracking.visit_summary (active), so 369→370.
     // v0.42.0 (+4, PROPOSED): the four tracking.hot.* types (active), so 370→374.
     // v0.43.0 (+1): home-scout.homeowner_loan_corrected (active), so 374→375.
-    assert.equal(listActiveSignalTypes().length, 375);
+    // v0.44.0 (+1): home-scout.homeowner_stream_unsubscribed (active), so 375→376.
+    assert.equal(listActiveSignalTypes().length, 376);
   });
 });
 
@@ -1163,7 +1165,7 @@ describe("dist/signal-registry-keyset.json — full emitted keyspace", () => {
     ),
   );
 
-  it("exactKeys count == active exact registry entries (375)", () => {
+  it("exactKeys count == active exact registry entries (376)", () => {
     // v0.21.0 (+2): pathfinder-pro.quick_estimate_completed +
     // pathfinder-pro.prequal_verdict_received (both active), so 358→360.
     // v0.22.0 (+1): pathfinder-pro.hecm_lead_saved (active), so 360→361.
@@ -1181,7 +1183,8 @@ describe("dist/signal-registry-keyset.json — full emitted keyspace", () => {
     // v0.41.0 (+1, PROPOSED): tracking.visit_summary (active), so 369→370.
     // v0.42.0 (+4, PROPOSED): the four tracking.hot.* types (active), so 370→374.
     // v0.43.0 (+1): home-scout.homeowner_loan_corrected (active), so 374→375.
-    assert.equal(keyset.exactKeys.length, 375);
+    // v0.44.0 (+1): home-scout.homeowner_stream_unsubscribed (active), so 375→376.
+    assert.equal(keyset.exactKeys.length, 376);
     assert.equal(keyset.exactKeys.length, listActiveSignalTypes().length);
   });
 

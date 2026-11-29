@@ -325,5 +325,14 @@ declare const homeScoutHomeownerLoanCorrectedDataSchema: z.ZodObject<{
 }, z.core.$strict>;
 type HomeScoutHomeownerLoanCorrectionField = (typeof HOME_SCOUT_HOMEOWNER_LOAN_CORRECTION_FIELDS)[number];
 type HomeScoutHomeownerLoanCorrectedData = z.infer<typeof homeScoutHomeownerLoanCorrectedDataSchema>;
+declare const HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_SIGNAL_TYPE: "home-scout.homeowner_stream_unsubscribed";
+/** The stream a stop applies to: the monthly Home Insight email. */
+declare const HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM: "home-insight-monthly";
+declare const homeScoutHomeownerStreamUnsubscribedDataSchema: z.ZodObject<{
+    leadId: z.ZodString;
+    tenantId: z.ZodString;
+    stream: z.ZodLiteral<"home-insight-monthly">;
+}, z.core.$strict>;
+type HomeScoutHomeownerStreamUnsubscribedData = z.infer<typeof homeScoutHomeownerStreamUnsubscribedDataSchema>;
 
-export { HOME_SCOUT_HOMEOWNER_LOAN_CORRECTED_SIGNAL_TYPE, HOME_SCOUT_HOMEOWNER_LOAN_CORRECTION_FIELDS, HOME_SCOUT_REALTOR_INTAKE_ERRORS, HOME_SCOUT_REALTOR_INTAKE_FORBIDDEN_FIELDS, HOME_SCOUT_REALTOR_INTAKE_INTENTS, HOME_SCOUT_REALTOR_PROSPECT_INTAKE_SIGNAL_TYPE, HOME_SCOUT_REALTOR_WORK_FOCUSES, type HomeScoutHomeownerLoanCorrectedData, type HomeScoutHomeownerLoanCorrectionField, type HomeScoutRealtorIntakeError, type HomeScoutRealtorIntakeIntent, type HomeScoutRealtorProspectIntakeReceivedData, type HomeScoutRealtorScenarioFacts, type HomeScoutRealtorScenarioRequest, type HomeScoutRealtorUpdatesSignup, type HomeScoutRealtorWorkFocus, type HsLeadMagnetSubmittedData, type HsPfpIntakeDeadData, type HsTourStopRatedData, homeScoutHomeownerLoanCorrectedDataSchema, homeScoutRealtorProspectIntakeReceivedDataSchema, homeScoutRealtorScenarioFactsSchema, homeScoutRealtorScenarioRequestSchema, homeScoutRealtorUpdatesSignupSchema, hsLeadMagnetSubmittedDataSchema, hsPfpIntakeDeadDataSchema, hsTourStopRatedDataSchema };
+export { HOME_SCOUT_HOMEOWNER_LOAN_CORRECTED_SIGNAL_TYPE, HOME_SCOUT_HOMEOWNER_LOAN_CORRECTION_FIELDS, HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_SIGNAL_TYPE, HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM, HOME_SCOUT_REALTOR_INTAKE_ERRORS, HOME_SCOUT_REALTOR_INTAKE_FORBIDDEN_FIELDS, HOME_SCOUT_REALTOR_INTAKE_INTENTS, HOME_SCOUT_REALTOR_PROSPECT_INTAKE_SIGNAL_TYPE, HOME_SCOUT_REALTOR_WORK_FOCUSES, type HomeScoutHomeownerLoanCorrectedData, type HomeScoutHomeownerLoanCorrectionField, type HomeScoutHomeownerStreamUnsubscribedData, type HomeScoutRealtorIntakeError, type HomeScoutRealtorIntakeIntent, type HomeScoutRealtorProspectIntakeReceivedData, type HomeScoutRealtorScenarioFacts, type HomeScoutRealtorScenarioRequest, type HomeScoutRealtorUpdatesSignup, type HomeScoutRealtorWorkFocus, type HsLeadMagnetSubmittedData, type HsPfpIntakeDeadData, type HsTourStopRatedData, homeScoutHomeownerLoanCorrectedDataSchema, homeScoutHomeownerStreamUnsubscribedDataSchema, homeScoutRealtorProspectIntakeReceivedDataSchema, homeScoutRealtorScenarioFactsSchema, homeScoutRealtorScenarioRequestSchema, homeScoutRealtorUpdatesSignupSchema, hsLeadMagnetSubmittedDataSchema, hsPfpIntakeDeadDataSchema, hsTourStopRatedDataSchema };
