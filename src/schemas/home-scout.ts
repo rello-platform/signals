@@ -337,15 +337,16 @@ export type HomeScoutHomeownerLoanCorrectedData = z.infer<typeof homeScoutHomeow
 // A homeowner stops ONE nurture stream — the monthly Home Insight email — on
 // the email-settings card (Home Scout HI-51). Rello stores the stop
 // (LeadStreamPreference.unsubscribedAt, HI-35) and emits this with exactly
-// { leadId, tenantId, stream }: who, for which tenant, and which stream.
+// { stream }: which stream was stopped, and nothing else.
 //
-// `.strict()`: an unknown key (an email address, a reason, a frequency) is
-// refused — the signal says a stream was stopped, never why or by what contact.
-// Note the contrast with `home-scout.homeowner_loan_corrected`, whose payload
-// refuses leadId/tenantId because Rello reads them from the signal envelope;
-// this one carries them in the payload by the Nurture KA's instruction (the
-// emitter sends all three). `stream` is the one literal Rello's HI-35 stores for
-// this stream; it widens in a later version when a second stream can be stopped.
+// `.strict()`: an unknown key is refused. In particular neither `tenantId` nor
+// `leadId` rides the payload: a tenant never rides a signal payload — Rello
+// takes the tenant from the ApiKey and the lead from the signal envelope — the
+// same rule `home-scout.homeowner_loan_corrected` follows, whose schema refuses
+// both. An email address, a reason or a frequency is refused too: the signal
+// says a stream was stopped, never why or by what contact. `stream` is the one
+// literal Rello's HI-35 stores for this stream; it widens in a later version
+// when a second stream can be stopped.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_SIGNAL_TYPE =
@@ -356,8 +357,6 @@ export const HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM = "home-insight-mon
 
 export const homeScoutHomeownerStreamUnsubscribedDataSchema = z
   .object({
-    leadId: z.string().min(1),
-    tenantId: z.string().min(1),
     stream: z.literal(HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM),
   })
   .strict();

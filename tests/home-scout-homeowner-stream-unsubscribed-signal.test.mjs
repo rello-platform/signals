@@ -86,10 +86,12 @@ describe("home-scout.homeowner_stream_unsubscribed · registered, NEGATIVE, exac
   });
 });
 
-// ── Payload schema: strict, exactly what the Rello emitter sends ─────────────
-// { leadId, tenantId, stream: "home-insight-monthly" } and nothing else.
-describe("home-scout.homeowner_stream_unsubscribed · payload schema (strict)", () => {
-  const OK = { leadId: "lead_1", tenantId: "tenant_1", stream: "home-insight-monthly" };
+// ── Payload schema: strict, { stream } only ──────────────────────────────────
+// A tenant (and a lead) never rides a signal payload: Rello takes both from the
+// envelope and the ApiKey, as for home-scout.homeowner_loan_corrected, whose
+// schema refuses both. The payload says only WHICH stream was stopped.
+describe("home-scout.homeowner_stream_unsubscribed · payload schema (strict, { stream } only)", () => {
+  const OK = { stream: "home-insight-monthly" };
   const schema = () => {
     assert.ok(pkg.homeScoutHomeownerStreamUnsubscribedDataSchema, "schema not exported");
     return pkg.homeScoutHomeownerStreamUnsubscribedDataSchema;
@@ -100,35 +102,36 @@ describe("home-scout.homeowner_stream_unsubscribed · payload schema (strict)", 
     assert.equal(pkg.HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM, "home-insight-monthly");
   });
 
-  it("🔴 a valid payload parses and the parsed value equals the input", () => {
+  it("🔴 { stream } parses and the parsed value equals the input", () => {
     assert.deepEqual(schema().parse(OK), OK);
   });
 
-  it("🔴 an unknown key is refused (strict)", () => {
+  it("🔴 a payload with tenantId is refused", () => {
+    assert.equal(schema().safeParse({ ...OK, tenantId: "tenant_1" }).success, false);
+  });
+
+  it("🔴 a payload with leadId is refused", () => {
+    assert.equal(schema().safeParse({ ...OK, leadId: "lead_1" }).success, false);
+  });
+
+  it("🔴 a payload with both leadId and tenantId (the old shape) is refused", () => {
+    assert.equal(schema().safeParse({ ...OK, leadId: "lead_1", tenantId: "tenant_1" }).success, false);
+  });
+
+  it("🔴 any other unknown key is refused (strict)", () => {
     for (const extra of [{ email: "a@b.co" }, { reason: "too many" }, { frequency: "monthly" }, { x: 1 }]) {
       assert.equal(schema().safeParse({ ...OK, ...extra }).success, false, JSON.stringify(extra));
     }
   });
 
-  it("🔴 all three keys are required", () => {
-    for (const k of Object.keys(OK)) {
-      const { [k]: _omit, ...rest } = OK;
-      assert.equal(schema().safeParse(rest).success, false, `missing ${k}`);
-    }
+  it("🔴 stream is required", () => {
+    assert.equal(schema().safeParse({}).success, false);
     assert.equal(schema().safeParse(null).success, false);
   });
 
-  it("🔴 leadId and tenantId are non-empty strings", () => {
-    for (const k of ["leadId", "tenantId"]) {
-      for (const bad of ["", 7, null, undefined, {}]) {
-        assert.equal(schema().safeParse({ ...OK, [k]: bad }).success, false, `${k}=${JSON.stringify(bad)}`);
-      }
-    }
-  });
-
-  it("🔴 stream is exactly home-insight-monthly", () => {
+  it("🔴 stream other than home-insight-monthly is refused", () => {
     for (const bad of ["", "Home-Insight-Monthly", "home-insight", "monthly", "nurture", 1, null]) {
-      assert.equal(schema().safeParse({ ...OK, stream: bad }).success, false, JSON.stringify(bad));
+      assert.equal(schema().safeParse({ stream: bad }).success, false, JSON.stringify(bad));
     }
   });
 });

@@ -329,8 +329,6 @@ declare const HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_SIGNAL_TYPE: "home-scout.
 /** The stream a stop applies to: the monthly Home Insight email. */
 declare const HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM: "home-insight-monthly";
 declare const homeScoutHomeownerStreamUnsubscribedDataSchema: z.ZodObject<{
-    leadId: z.ZodString;
-    tenantId: z.ZodString;
     stream: z.ZodLiteral<"home-insight-monthly">;
 }, z.core.$strict>;
 type HomeScoutHomeownerStreamUnsubscribedData = z.infer<typeof homeScoutHomeownerStreamUnsubscribedDataSchema>;

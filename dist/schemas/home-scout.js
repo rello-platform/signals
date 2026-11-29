@@ -205,8 +205,6 @@ var homeScoutHomeownerLoanCorrectedDataSchema = z.object({
 var HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_SIGNAL_TYPE = "home-scout.homeowner_stream_unsubscribed";
 var HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM = "home-insight-monthly";
 var homeScoutHomeownerStreamUnsubscribedDataSchema = z.object({
-  leadId: z.string().min(1),
-  tenantId: z.string().min(1),
   stream: z.literal(HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM)
 }).strict();
 export {

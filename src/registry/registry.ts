@@ -878,7 +878,7 @@ export const EXACT_REGISTRY: Record<ExactCanonicalSignalType, SignalTypeEntry> =
     // stop (every other email still goes), so weight 3, priority LOW, and no goal
     // shift. NEGATIVE is narrative-material by Rello's derived rule at any weight
     // (isNarrativeMaterial), so the category, not the weight, decides that. Exact
-    // key, no family. Strict payload: { leadId, tenantId, stream } and nothing else.
+    // key, no family. Strict payload: { stream } and nothing else (a tenant never rides a payload).
     "home-scout.homeowner_stream_unsubscribed": {
       type: "home-scout.homeowner_stream_unsubscribed",
       weight: 3,
