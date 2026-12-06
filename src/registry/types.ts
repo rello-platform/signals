@@ -256,6 +256,8 @@ export type ExactCanonicalSignalType =
   | "newsletter-studio.reply_received"
   | "newsletter-studio.scroll_depth"
   | "newsletter-studio.unsubscribe_reason"
+  | "pathfinder-pro.activity.first_value"
+  | "pathfinder-pro.activity.setup"
   | "pathfinder-pro.agent_partner.captured"
   | "pathfinder-pro.attendee_reclassified"
   | "pathfinder-pro.bankstatement_lead_saved"
