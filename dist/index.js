@@ -1786,9 +1786,12 @@ var EXACT_REGISTRY = {
   // (envelope leadId ""); Rello's consumer is a lead-less handler that keeps one
   // row per (tenant, product) (Rello PR #2938 pathfinderProActivity.ts). They say
   // something about the CUSTOMER'S ACCOUNT, never a lead's buying intent, so they
-  // must never reach readinessTrend, buying_surge or a lead's goal shift. An
-  // UNREGISTERED key would fall to the DEFAULT (weight 3, BEHAVIORAL: a lead-intent
-  // category), which is exactly the path to refuse.
+  // must never reach readinessTrend, buying_surge or a lead's goal shift. They are
+  // registered so Rello classifies them SYSTEM. Without an entry they would have no
+  // class at all: this package's lookup returns nothing for an unregistered type
+  // (lookupExact), and Rello throws UnregisteredSignalTypeError for a type with no
+  // registry or legacy mapping (Rello category.ts:141-155; no default category
+  // since C-28, constants.ts:229-232).
   // Precedent followed: home-scout.pfp_intake_dead (registry.ts:1000), the closest
   // spoke-emitted LEADLESS signal that is not lead intent: SYSTEM (Rello's
   // NON_LEAD_INTENT_CATEGORIES excludes it from readinessTrend and buying_surge;
@@ -4459,16 +4462,29 @@ var PFP_ACTIVITY_PRODUCTS = ["signature", "rates", "check_your_rate"];
 var PFP_ACTIVITY_STATES = ["done", "not_done", "unknown"];
 var PFP_ACTIVITY_SURFACES = ["site", "signature", "cyr_page"];
 var PFP_ACTIVITY_EVENT_ID_MAX = 64;
+var PFP_ACTIVITY_MAX_CLOCK_SKEW_MS = 60 * 60 * 1e3;
+var PFP_ACTIVITY_EARLIEST_OCCURRED_AT_MS = Date.UTC(2024, 0, 1);
 var PFP_ACTIVITY_TEXT_MAX = 200;
 var pfpActivityCommonShape = {
-  /** Unique per event and deterministic, e.g. `pfp-act:<pfpTenantId>:<product>:<kind>:<n>`; also the envelope idempotencyKey. */
-  eventId: z7.string().min(1).max(PFP_ACTIVITY_EVENT_ID_MAX),
+  /**
+   * Unique per event and deterministic, e.g. `pfp-act:<pfpTenantId>:<product>:<kind>:<n>`; also the envelope idempotencyKey.
+   * Rello's handler TRIMS it, then refuses an empty result and one longer than 64 (pathfinderProActivity.ts:85-87 @ be820c3e):
+   * so it needs a non-space character after trimming, and the cap is on the trimmed value. `String.prototype.trim`, the
+   * same call, so "space" means the same set of characters on both sides.
+   */
+  eventId: z7.string().refine((v) => v.trim() !== "", { message: "eventId must have a non-space character" }).refine((v) => v.trim().length <= PFP_ACTIVITY_EVENT_ID_MAX, {
+    message: `eventId must be at most ${PFP_ACTIVITY_EVENT_ID_MAX} characters after trimming`
+  }),
   /** PathfinderPro's `Tenant.id`. For tracing only. */
   pfpAccountId: z7.string().max(PFP_ACTIVITY_TEXT_MAX),
   product: z7.enum(PFP_ACTIVITY_PRODUCTS),
   state: z7.enum(PFP_ACTIVITY_STATES),
-  /** When the state became true in PathfinderPro (not when it was sent). ISO-8601 UTC. */
-  occurredAt: z7.string().datetime(),
+  /**
+   * When the state became true in PathfinderPro (not when it was sent). ISO-8601 UTC, on or after 2024-01-01T00:00:00.000Z and
+   * no later than now + one hour: the two bounds Rello's handler enforces (pathfinderProActivity.ts:96-99 @ be820c3e).
+   * "now" is read when the payload is parsed.
+   */
+  occurredAt: z7.string().datetime().refine((v) => Date.parse(v) >= PFP_ACTIVITY_EARLIEST_OCCURRED_AT_MS, { message: "occurredAt is before 2024-01-01T00:00:00.000Z" }).refine((v) => Date.parse(v) <= Date.now() + PFP_ACTIVITY_MAX_CLOCK_SKEW_MS, { message: "occurredAt is more than one hour in the future" }),
   /** The PathfinderPro fact that proved it, e.g. `setup-progress:<mode>` or `rate-widget`. */
   provedBy: z7.string().max(PFP_ACTIVITY_TEXT_MAX).optional()
 };
@@ -4667,8 +4683,10 @@ export {
   MARKET_INTEL_CONSENT_BASES,
   MARKET_INTEL_INTAKE_ACTIONS,
   MARKET_INTEL_REALTOR_PROSPECT_INTAKE_SIGNAL_TYPE,
+  PFP_ACTIVITY_EARLIEST_OCCURRED_AT_MS,
   PFP_ACTIVITY_EVENT_ID_MAX,
   PFP_ACTIVITY_FIRST_VALUE_SIGNAL_TYPE,
+  PFP_ACTIVITY_MAX_CLOCK_SKEW_MS,
   PFP_ACTIVITY_PRODUCTS,
   PFP_ACTIVITY_SETUP_SIGNAL_TYPE,
   PFP_ACTIVITY_STATES,

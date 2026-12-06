@@ -1672,9 +1672,12 @@ export const EXACT_REGISTRY: Record<ExactCanonicalSignalType, SignalTypeEntry> =
     // (envelope leadId ""); Rello's consumer is a lead-less handler that keeps one
     // row per (tenant, product) (Rello PR #2938 pathfinderProActivity.ts). They say
     // something about the CUSTOMER'S ACCOUNT, never a lead's buying intent, so they
-    // must never reach readinessTrend, buying_surge or a lead's goal shift. An
-    // UNREGISTERED key would fall to the DEFAULT (weight 3, BEHAVIORAL: a lead-intent
-    // category), which is exactly the path to refuse.
+    // must never reach readinessTrend, buying_surge or a lead's goal shift. They are
+    // registered so Rello classifies them SYSTEM. Without an entry they would have no
+    // class at all: this package's lookup returns nothing for an unregistered type
+    // (lookupExact), and Rello throws UnregisteredSignalTypeError for a type with no
+    // registry or legacy mapping (Rello category.ts:141-155; no default category
+    // since C-28, constants.ts:229-232).
     // Precedent followed: home-scout.pfp_intake_dead (registry.ts:1000), the closest
     // spoke-emitted LEADLESS signal that is not lead intent: SYSTEM (Rello's
     // NON_LEAD_INTENT_CATEGORIES excludes it from readinessTrend and buying_surge;

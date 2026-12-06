@@ -8,15 +8,25 @@
 //
 // These are TENANT-LEVEL ACCOUNT FACTS: the envelope leadId is "", and Rello's
 // consumer is a lead-less handler (Rello PR #2938). They are never a lead's
-// buying intent. An UNREGISTERED key falls to the DEFAULT (weight 3,
-// BEHAVIORAL), which is a lead-intent category, so registering them SYSTEM is
-// what keeps them out of readinessTrend, buying_surge and goal shift. The first
-// block pins that; the second pins the strict payload contract.
+// buying intent. They are registered so Rello classifies them SYSTEM, the one
+// category kept out of readinessTrend, buying_surge and goal shift. (Without an
+// entry there is no class at all: this package's lookup returns nothing for an
+// unregistered type and Rello throws UnregisteredSignalTypeError, C-28.) The
+// first block pins the class; the later blocks pin the strict payload contract,
+// including the two checks Rello's handler makes that the schema must make first
+// (eventId and occurredAt), under a fixed clock: no case here reads today's date.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { describe, it } from "node:test";
+import { describe, it, before, after, mock } from "node:test";
 import assert from "node:assert/strict";
 import * as pkg from "../dist/index.js";
+
+// A FIXED CLOCK for the whole file. The schema reads "now" at parse time (occurredAt may be no later
+// than now + Rello's clock skew), so every case runs at this instant: none depends on today's date.
+const FIXED_NOW = Date.parse("2026-12-06T12:00:00.000Z");
+before(() => mock.timers.enable({ apis: ["Date"], now: FIXED_NOW }));
+after(() => mock.timers.reset());
+const iso = (ms) => new Date(ms).toISOString();
 
 const SETUP = "pathfinder-pro.activity.setup";
 const FIRST_VALUE = "pathfinder-pro.activity.first_value";
@@ -68,10 +78,9 @@ describe("registry: both keys are tenant-level account facts, never lead intent"
       assert.equal(pkg.isNarrativeMaterial(entry.category, entry.weight), false);
     });
 
-    it(`${key} is not in the DEFAULT lead-intent fallback`, () => {
-      // The unregistered fallback would be weight 3 BEHAVIORAL. Registered, it is not.
-      assert.notEqual(pkg.EXACT_REGISTRY[key].category, "BEHAVIORAL");
-      assert.notEqual(pkg.EXACT_REGISTRY[key].weight, 3);
+    it(`${key} is not a lead-intent category`, () => {
+      // SYSTEM is the one category Rello excludes from lead scoring; the others are lead intent.
+      assert.equal(pkg.EXACT_REGISTRY[key].category, "SYSTEM");
     });
   }
 
@@ -82,6 +91,9 @@ describe("registry: both keys are tenant-level account facts, never lead intent"
     assert.deepEqual([...pkg.PFP_ACTIVITY_STATES], ["done", "not_done", "unknown"]);
     assert.deepEqual([...pkg.PFP_ACTIVITY_SURFACES], ["site", "signature", "cyr_page"]);
     assert.equal(pkg.PFP_ACTIVITY_EVENT_ID_MAX, 64);
+    // Rello PR #2938 @ be820c3e, pathfinderProActivity.ts:57 and :59.
+    assert.equal(pkg.PFP_ACTIVITY_MAX_CLOCK_SKEW_MS, 60 * 60 * 1000);
+    assert.equal(pkg.PFP_ACTIVITY_EARLIEST_OCCURRED_AT_MS, Date.UTC(2024, 0, 1));
   });
 });
 
@@ -237,4 +249,92 @@ describe("pathfinder-pro.activity.first_value payload", () => {
       assert.equal(firstValueSchema.safeParse(without(validFirstValue(), key)).success, false, key);
     }
   });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AUDIT 145 (A-8622, A-8623): what Rello's handler refuses PERMANENTLY, the schema (the
+// sender's guard) must refuse first. Rello PR #2938 @ be820c3e,
+// src/lib/signals/handlers/pathfinderProActivity.ts:
+//   :85-87  eventId is TRIMMED, then refused if empty, then refused if longer than 64 (on the trimmed value);
+//   :96-99  occurredAt must parse, be no later than now + 1 h (:57) and no earlier than 2024-01-01 UTC (:59).
+// ─────────────────────────────────────────────────────────────────────────────
+
+const BOTH = [
+  ["setup", (over) => setupSchema.safeParse(validSetup(over))],
+  ["first_value", (over) => firstValueSchema.safeParse(validFirstValue(over))],
+];
+
+describe("eventId: a non-space character after trimming, cap 64 on the trimmed value (A-8622)", () => {
+  for (const [name, parse] of BOTH) {
+    it(`${name}: a blank eventId is refused (spaces, tabs, newlines, NBSP, other Unicode spaces, BOM)`, () => {
+      for (const eventId of ["   ", " ", "\t", "\n", "\t \n", "\u00a0", "\u2003", "\u3000", "\ufeff", " \u00a0\t "]) {
+        assert.equal(parse({ eventId }).success, false, JSON.stringify(eventId));
+      }
+    });
+
+    it(`${name}: an eventId with a non-space character passes, padded or not (Rello trims it)`, () => {
+      for (const eventId of ["a", " a", "a ", " pfp-act:t:rates:setup:1 ", "\tabc\n", "\u00a0abc\u00a0"]) {
+        const r = parse({ eventId });
+        assert.equal(r.success, true, `${JSON.stringify(eventId)}: ${JSON.stringify(r.error?.issues)}`);
+      }
+    });
+
+    it(`${name}: the 64 cap is on the TRIMMED value: 64 with padding passes, 65 with padding is refused`, () => {
+      assert.equal(parse({ eventId: "a".repeat(64) }).success, true);
+      assert.equal(parse({ eventId: `  ${"a".repeat(64)}  ` }).success, true, "64 trimmed characters, 68 raw");
+      assert.equal(parse({ eventId: "a".repeat(65) }).success, false);
+      assert.equal(parse({ eventId: `  ${"a".repeat(65)}  ` }).success, false, "65 trimmed characters");
+    });
+
+    it(`${name}: a character in the middle is not trimmed, so an inner space counts toward the cap`, () => {
+      assert.equal(parse({ eventId: `${"a".repeat(32)} ${"b".repeat(31)}` }).success, true, "64 with one inner space");
+      assert.equal(parse({ eventId: `${"a".repeat(32)} ${"b".repeat(32)}` }).success, false, "65 with one inner space");
+    });
+  }
+});
+
+describe("occurredAt: on or after 2024-01-01 UTC and no later than now + 1 h, at a fixed clock (A-8623)", () => {
+  const EARLIEST = Date.UTC(2024, 0, 1);
+  const LATEST = FIXED_NOW + 60 * 60 * 1000;
+
+  for (const [name, parse] of BOTH) {
+    it(`${name}: the lower bound is inclusive: 2024-01-01T00:00:00.000Z passes, 1 ms earlier is refused`, () => {
+      assert.equal(iso(EARLIEST), "2024-01-01T00:00:00.000Z");
+      assert.equal(parse({ occurredAt: iso(EARLIEST) }).success, true);
+      assert.equal(parse({ occurredAt: iso(EARLIEST - 1) }).success, false);
+      assert.equal(iso(EARLIEST - 1), "2023-12-31T23:59:59.999Z");
+    });
+
+    it(`${name}: the upper bound is inclusive: now + 1 h passes, 1 ms later is refused`, () => {
+      assert.equal(iso(LATEST), "2026-12-06T13:00:00.000Z");
+      assert.equal(parse({ occurredAt: iso(LATEST) }).success, true);
+      assert.equal(parse({ occurredAt: iso(LATEST + 1) }).success, false);
+      assert.equal(iso(LATEST + 1), "2026-12-06T13:00:00.001Z");
+    });
+
+    it(`${name}: now, a past instant after 2024 and a recent past all pass`, () => {
+      for (const ms of [FIXED_NOW, FIXED_NOW - 1, Date.parse("2025-06-15T08:30:00.000Z"), EARLIEST + 1]) {
+        const r = parse({ occurredAt: iso(ms) });
+        assert.equal(r.success, true, `${iso(ms)}: ${JSON.stringify(r.error?.issues)}`);
+      }
+    });
+
+    it(`${name}: far past and far future are refused (the epoch, 2023, a year ahead, 2099)`, () => {
+      for (const occurredAt of ["1970-01-01T00:00:00.000Z", "2000-01-01T00:00:00Z", "2023-06-01T00:00:00Z", "2027-12-06T12:00:00Z", "2099-01-01T00:00:00.000Z"]) {
+        assert.equal(parse({ occurredAt }).success, false, occurredAt);
+      }
+    });
+
+    it(`${name}: the bound reads the clock at parse time (the same string flips as the clock moves)`, () => {
+      const edge = iso(LATEST + 60_000); // 1 minute past the bound at FIXED_NOW
+      assert.equal(parse({ occurredAt: edge }).success, false);
+      mock.timers.setTime(FIXED_NOW + 120_000); // two minutes later it is inside
+      try {
+        assert.equal(parse({ occurredAt: edge }).success, true);
+      } finally {
+        mock.timers.setTime(FIXED_NOW);
+      }
+      assert.equal(parse({ occurredAt: edge }).success, false);
+    });
+  }
 });
