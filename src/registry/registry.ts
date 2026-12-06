@@ -1665,6 +1665,42 @@ export const EXACT_REGISTRY: Record<ExactCanonicalSignalType, SignalTypeEntry> =
       goalShiftSemantics: true,
       lifecycle: "active",
     },
+    // ── G7 (v0.45.0): PathfinderPro ACTIVITY signals — TENANT-LEVEL account facts ──
+    // `setup`: a product's setup state for a customer account (done / not_done /
+    // unknown). `first_value`: whether rates have shown yet on one of the account's
+    // surfaces, and the first time they did. PathfinderPro emits them LEADLESS
+    // (envelope leadId ""); Rello's consumer is a lead-less handler that keeps one
+    // row per (tenant, product) (Rello PR #2938 pathfinderProActivity.ts). They say
+    // something about the CUSTOMER'S ACCOUNT, never a lead's buying intent, so they
+    // must never reach readinessTrend, buying_surge or a lead's goal shift. An
+    // UNREGISTERED key would fall to the DEFAULT (weight 3, BEHAVIORAL: a lead-intent
+    // category), which is exactly the path to refuse.
+    // Precedent followed: home-scout.pfp_intake_dead (registry.ts:1000), the closest
+    // spoke-emitted LEADLESS signal that is not lead intent: SYSTEM (Rello's
+    // NON_LEAD_INTENT_CATEGORIES excludes it from readinessTrend and buying_surge;
+    // `isNarrativeMaterial` is false for SYSTEM at any weight), weight 1,
+    // goalShiftSemantics false, no priority (weight-band: LOW), active, no `tier`.
+    // The same shape as pathfinder-pro.export.permanently_failed (registry.ts:123,
+    // SYSTEM since 2026-08-06) and the rello.* telemetry keys, minus `tier:
+    // "telemetry"`: that marker is for Rello-internal monitors, and these are account
+    // facts Growth reads, not monitoring noise. Rello's check:signal-handlers sends a
+    // SYSTEM key down the LEADLESS-AUDIT classification (the lead path never sees
+    // it), which is the intent here. Strict payload schemas:
+    // pfpActivitySetupDataSchema, pfpActivityFirstValueDataSchema.
+    "pathfinder-pro.activity.first_value": {
+      type: "pathfinder-pro.activity.first_value",
+      weight: 1,
+      category: "SYSTEM",
+      goalShiftSemantics: false,
+      lifecycle: "active",
+    },
+    "pathfinder-pro.activity.setup": {
+      type: "pathfinder-pro.activity.setup",
+      weight: 1,
+      category: "SYSTEM",
+      goalShiftSemantics: false,
+      lifecycle: "active",
+    },
     "pathfinder-pro.agent_partner.captured": {
       type: "pathfinder-pro.agent_partner.captured",
       weight: 3,

@@ -1779,6 +1779,42 @@ var EXACT_REGISTRY = {
     goalShiftSemantics: true,
     lifecycle: "active"
   },
+  // ── G7 (v0.45.0): PathfinderPro ACTIVITY signals — TENANT-LEVEL account facts ──
+  // `setup`: a product's setup state for a customer account (done / not_done /
+  // unknown). `first_value`: whether rates have shown yet on one of the account's
+  // surfaces, and the first time they did. PathfinderPro emits them LEADLESS
+  // (envelope leadId ""); Rello's consumer is a lead-less handler that keeps one
+  // row per (tenant, product) (Rello PR #2938 pathfinderProActivity.ts). They say
+  // something about the CUSTOMER'S ACCOUNT, never a lead's buying intent, so they
+  // must never reach readinessTrend, buying_surge or a lead's goal shift. An
+  // UNREGISTERED key would fall to the DEFAULT (weight 3, BEHAVIORAL: a lead-intent
+  // category), which is exactly the path to refuse.
+  // Precedent followed: home-scout.pfp_intake_dead (registry.ts:1000), the closest
+  // spoke-emitted LEADLESS signal that is not lead intent: SYSTEM (Rello's
+  // NON_LEAD_INTENT_CATEGORIES excludes it from readinessTrend and buying_surge;
+  // `isNarrativeMaterial` is false for SYSTEM at any weight), weight 1,
+  // goalShiftSemantics false, no priority (weight-band: LOW), active, no `tier`.
+  // The same shape as pathfinder-pro.export.permanently_failed (registry.ts:123,
+  // SYSTEM since 2026-08-06) and the rello.* telemetry keys, minus `tier:
+  // "telemetry"`: that marker is for Rello-internal monitors, and these are account
+  // facts Growth reads, not monitoring noise. Rello's check:signal-handlers sends a
+  // SYSTEM key down the LEADLESS-AUDIT classification (the lead path never sees
+  // it), which is the intent here. Strict payload schemas:
+  // pfpActivitySetupDataSchema, pfpActivityFirstValueDataSchema.
+  "pathfinder-pro.activity.first_value": {
+    type: "pathfinder-pro.activity.first_value",
+    weight: 1,
+    category: "SYSTEM",
+    goalShiftSemantics: false,
+    lifecycle: "active"
+  },
+  "pathfinder-pro.activity.setup": {
+    type: "pathfinder-pro.activity.setup",
+    weight: 1,
+    category: "SYSTEM",
+    goalShiftSemantics: false,
+    lifecycle: "active"
+  },
   "pathfinder-pro.agent_partner.captured": {
     type: "pathfinder-pro.agent_partner.captured",
     weight: 3,
@@ -4417,6 +4453,37 @@ var pfpComplianceConfigChangedDataSchema = z7.object({
   pfp_changed_by_user_id: z7.string(),
   pfp_change_summary: z7.string().nullable().optional()
 });
+var PFP_ACTIVITY_SETUP_SIGNAL_TYPE = "pathfinder-pro.activity.setup";
+var PFP_ACTIVITY_FIRST_VALUE_SIGNAL_TYPE = "pathfinder-pro.activity.first_value";
+var PFP_ACTIVITY_PRODUCTS = ["signature", "rates", "check_your_rate"];
+var PFP_ACTIVITY_STATES = ["done", "not_done", "unknown"];
+var PFP_ACTIVITY_SURFACES = ["site", "signature", "cyr_page"];
+var PFP_ACTIVITY_EVENT_ID_MAX = 64;
+var PFP_ACTIVITY_TEXT_MAX = 200;
+var pfpActivityCommonShape = {
+  /** Unique per event and deterministic, e.g. `pfp-act:<pfpTenantId>:<product>:<kind>:<n>`; also the envelope idempotencyKey. */
+  eventId: z7.string().min(1).max(PFP_ACTIVITY_EVENT_ID_MAX),
+  /** PathfinderPro's `Tenant.id`. For tracing only. */
+  pfpAccountId: z7.string().max(PFP_ACTIVITY_TEXT_MAX),
+  product: z7.enum(PFP_ACTIVITY_PRODUCTS),
+  state: z7.enum(PFP_ACTIVITY_STATES),
+  /** When the state became true in PathfinderPro (not when it was sent). ISO-8601 UTC. */
+  occurredAt: z7.string().datetime(),
+  /** The PathfinderPro fact that proved it, e.g. `setup-progress:<mode>` or `rate-widget`. */
+  provedBy: z7.string().max(PFP_ACTIVITY_TEXT_MAX).optional()
+};
+var pfpActivitySetupDataSchema = z7.object(pfpActivityCommonShape).strict();
+var pfpActivityFirstValueDataSchema = z7.object({
+  ...pfpActivityCommonShape,
+  surface: z7.enum(PFP_ACTIVITY_SURFACES).optional()
+}).strict().superRefine((d, ctx) => {
+  if (d.state === "done" && d.surface === void 0) {
+    ctx.addIssue({ code: "custom", path: ["surface"], message: "a first_value done needs a surface" });
+  }
+  if (d.state !== "done" && d.surface !== void 0) {
+    ctx.addIssue({ code: "custom", path: ["surface"], message: "surface goes only on a first_value done" });
+  }
+});
 
 // src/schemas/market-intel.ts
 import { z as z8 } from "zod";
@@ -4600,6 +4667,13 @@ export {
   MARKET_INTEL_CONSENT_BASES,
   MARKET_INTEL_INTAKE_ACTIONS,
   MARKET_INTEL_REALTOR_PROSPECT_INTAKE_SIGNAL_TYPE,
+  PFP_ACTIVITY_EVENT_ID_MAX,
+  PFP_ACTIVITY_FIRST_VALUE_SIGNAL_TYPE,
+  PFP_ACTIVITY_PRODUCTS,
+  PFP_ACTIVITY_SETUP_SIGNAL_TYPE,
+  PFP_ACTIVITY_STATES,
+  PFP_ACTIVITY_SURFACES,
+  PFP_ACTIVITY_TEXT_MAX,
   REALTOR_PROSPECT_INTAKE_OUTCOMES,
   SIGNAL_CATEGORIES,
   SIGNAL_PRIORITIES,
@@ -4656,6 +4730,8 @@ export {
   ohhTourCompletedDataSchema,
   ohhTourCreatedDataSchema,
   ohhTourLifecycleBaseDataSchema,
+  pfpActivityFirstValueDataSchema,
+  pfpActivitySetupDataSchema,
   pfpComplianceConfigChangedDataSchema,
   pfpComplianceGateBlockedDataSchema,
   pfpExportFailedDataSchema,

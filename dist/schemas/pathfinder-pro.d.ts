@@ -84,5 +84,59 @@ type PfpExportFailedData = z.infer<typeof pfpExportFailedDataSchema>;
 type PfpExportPermanentlyFailedData = z.infer<typeof pfpExportPermanentlyFailedDataSchema>;
 type PfpComplianceGateBlockedData = z.infer<typeof pfpComplianceGateBlockedDataSchema>;
 type PfpComplianceConfigChangedData = z.infer<typeof pfpComplianceConfigChangedDataSchema>;
+declare const PFP_ACTIVITY_SETUP_SIGNAL_TYPE: "pathfinder-pro.activity.setup";
+declare const PFP_ACTIVITY_FIRST_VALUE_SIGNAL_TYPE: "pathfinder-pro.activity.first_value";
+/** The plan a fact is about: gateway-signature, gateway-rates, gateway-cyr (a Full plan reports `rates`). */
+declare const PFP_ACTIVITY_PRODUCTS: readonly ["signature", "rates", "check_your_rate"];
+/** `unknown` when PathfinderPro cannot read the state. */
+declare const PFP_ACTIVITY_STATES: readonly ["done", "not_done", "unknown"];
+/** `site` = the Home Scout rate widget; `signature` = the email signature image; `cyr_page` = the Check Your Rate page. */
+declare const PFP_ACTIVITY_SURFACES: readonly ["site", "signature", "cyr_page"];
+/** The wire cap on `eventId` (PathfinderPro's capIdempotencyKey, and Rello's ledger column width). */
+declare const PFP_ACTIVITY_EVENT_ID_MAX = 64;
+/** The cap on `pfpAccountId` and `provedBy`. */
+declare const PFP_ACTIVITY_TEXT_MAX = 200;
+declare const pfpActivitySetupDataSchema: z.ZodObject<{
+    eventId: z.ZodString;
+    pfpAccountId: z.ZodString;
+    product: z.ZodEnum<{
+        signature: "signature";
+        rates: "rates";
+        check_your_rate: "check_your_rate";
+    }>;
+    state: z.ZodEnum<{
+        unknown: "unknown";
+        done: "done";
+        not_done: "not_done";
+    }>;
+    occurredAt: z.ZodString;
+    provedBy: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+declare const pfpActivityFirstValueDataSchema: z.ZodObject<{
+    surface: z.ZodOptional<z.ZodEnum<{
+        signature: "signature";
+        site: "site";
+        cyr_page: "cyr_page";
+    }>>;
+    eventId: z.ZodString;
+    pfpAccountId: z.ZodString;
+    product: z.ZodEnum<{
+        signature: "signature";
+        rates: "rates";
+        check_your_rate: "check_your_rate";
+    }>;
+    state: z.ZodEnum<{
+        unknown: "unknown";
+        done: "done";
+        not_done: "not_done";
+    }>;
+    occurredAt: z.ZodString;
+    provedBy: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+type PfpActivityProduct = (typeof PFP_ACTIVITY_PRODUCTS)[number];
+type PfpActivityState = (typeof PFP_ACTIVITY_STATES)[number];
+type PfpActivitySurface = (typeof PFP_ACTIVITY_SURFACES)[number];
+type PfpActivitySetupData = z.infer<typeof pfpActivitySetupDataSchema>;
+type PfpActivityFirstValueData = z.infer<typeof pfpActivityFirstValueDataSchema>;
 
-export { type PfpComplianceConfigChangedData, type PfpComplianceGateBlockedData, type PfpExportFailedData, type PfpExportInFlightData, type PfpExportPermanentlyFailedData, type PfpExportQueuedData, type PfpExportSuccessData, pfpComplianceConfigChangedDataSchema, pfpComplianceGateBlockedDataSchema, pfpExportFailedDataSchema, pfpExportInFlightDataSchema, pfpExportPermanentlyFailedDataSchema, pfpExportQueuedDataSchema, pfpExportSuccessDataSchema };
+export { PFP_ACTIVITY_EVENT_ID_MAX, PFP_ACTIVITY_FIRST_VALUE_SIGNAL_TYPE, PFP_ACTIVITY_PRODUCTS, PFP_ACTIVITY_SETUP_SIGNAL_TYPE, PFP_ACTIVITY_STATES, PFP_ACTIVITY_SURFACES, PFP_ACTIVITY_TEXT_MAX, type PfpActivityFirstValueData, type PfpActivityProduct, type PfpActivitySetupData, type PfpActivityState, type PfpActivitySurface, type PfpComplianceConfigChangedData, type PfpComplianceGateBlockedData, type PfpExportFailedData, type PfpExportInFlightData, type PfpExportPermanentlyFailedData, type PfpExportQueuedData, type PfpExportSuccessData, pfpActivityFirstValueDataSchema, pfpActivitySetupDataSchema, pfpComplianceConfigChangedDataSchema, pfpComplianceGateBlockedDataSchema, pfpExportFailedDataSchema, pfpExportInFlightDataSchema, pfpExportPermanentlyFailedDataSchema, pfpExportQueuedDataSchema, pfpExportSuccessDataSchema };

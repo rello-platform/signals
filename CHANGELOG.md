@@ -2,6 +2,15 @@
 
 Release notes before v0.41.0 live in the commit messages of each version's PR (`git log --oneline`); this file starts at the version below.
 
+## v0.45.0
+
+G7, PathfinderPro's activity signals (Growth's "first win", Plinko G7; spec `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/RELLO-GROWTH-MARKETING/G7-PFP-ACTIVITY-SIGNAL-SPEC-261206.md` §2 and §3). Not tagged: the KA gives the tag after the audit.
+
+- Registers `pathfinder-pro.activity.setup` and `pathfinder-pro.activity.first_value` (exact, active; `SYSTEM`, weight 1, no priority, `goalShiftSemantics: false`). They are TENANT-LEVEL account facts (envelope `leadId` `""`; Rello's consumer is a lead-less handler, Rello PR #2938), never a lead's buying intent. `SYSTEM` is the category Rello's `NON_LEAD_INTENT_CATEGORIES` keeps out of `readinessTrend` and `buying_surge`, and `isNarrativeMaterial` is false for it at any weight; an unregistered key would fall to the DEFAULT (weight 3, `BEHAVIORAL`), a lead-intent category. Precedent: `home-scout.pfp_intake_dead` (`registry.ts:1000`), the closest spoke-emitted leadless non-lead-intent signal; no `tier: "telemetry"` (that marks Rello-internal monitors, and these are account facts Growth reads).
+- New strict payload schemas in `src/schemas/pathfinder-pro.ts`, spec §3: `eventId` string 1-64, `pfpAccountId` string at most 200, `product` `signature | rates | check_your_rate`, `state` `done | not_done | unknown`, `occurredAt` ISO-8601 UTC, `provedBy` optional string at most 200; `surface` (`site | signature | cyr_page`) rides ONLY on a `first_value` whose state is `done` (required there, as Rello refuses a done first value without it) and is refused anywhere else (an unknown key on a `setup`). `.strict()`: neither `tenantId` nor `leadId` nor any other key is accepted. Exports: `PFP_ACTIVITY_SETUP_SIGNAL_TYPE`, `PFP_ACTIVITY_FIRST_VALUE_SIGNAL_TYPE`, `PFP_ACTIVITY_PRODUCTS`, `PFP_ACTIVITY_STATES`, `PFP_ACTIVITY_SURFACES`, `PFP_ACTIVITY_EVENT_ID_MAX`, `PFP_ACTIVITY_TEXT_MAX`, `pfpActivitySetupDataSchema`, `pfpActivityFirstValueDataSchema`, and the matching types.
+- Counts: exact registry 384 → 386, active keys and `dist/signal-registry-keyset.json` exactKeys 376 → 378, family prefixes unchanged at 26.
+- Consumers: PathfinderPro's sender (G7, PFP prompt 1933) re-pins to this tag. Rello's `check:signal-handlers` will classify both keys `LEADLESS-AUDIT` (SYSTEM) on its next pin bump; its G7 handler sits in the lead-less branch.
+
 ## v0.44.0
 
 Home Insight H-31, the stream stop (Nurture KA prompt 1353; key and class ruled by the Platform KA 2026-11-29). Not tagged: the Platform KA reviews before the tag.
