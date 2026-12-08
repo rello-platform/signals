@@ -114,5 +114,21 @@ type TrackingHotPricingVisitData = z.infer<typeof trackingHotPricingVisitDataSch
 type TrackingHotDemoClickData = z.infer<typeof trackingHotDemoClickDataSchema>;
 type TrackingHotRepeatVisitsData = z.infer<typeof trackingHotRepeatVisitsDataSchema>;
 type TrackingHotTrialInactiveData = z.infer<typeof trackingHotTrialInactiveDataSchema>;
+declare const TRACKING_LINK_VISIT_SIGNAL_TYPE: "tracking.link_visit";
+/** The engine's id shape (a click id, a link's `rg`, a token's recipient id): 1–64 of `[A-Za-z0-9_-]`. */
+declare const TRACKING_ID_PATTERN: RegExp;
+declare const trackingLinkVisitDataSchema: z.ZodObject<{
+    recipientId: z.ZodString;
+    clickId: z.ZodString;
+    rg: z.ZodNullable<z.ZodString>;
+    visitAt: z.ZodString;
+}, z.core.$strict>;
+type TrackingLinkVisitData = z.infer<typeof trackingLinkVisitDataSchema>;
+/**
+ * The envelope's idempotencyKey for one click: `link_visit:<clickId>`. Identical on every attempt for that
+ * click, distinct per click (Rello dedups on tenantId + idempotencyKey; a click id is unique per tenant).
+ * Throws on a click id the payload schema would refuse, so no key is ever made for a click that cannot be sent.
+ */
+declare function trackingLinkVisitIdempotencyKey(clickId: string): string;
 
-export { TRACKING_HOT_CTA_IDS, TRACKING_HOT_DEMO_CLICK_SIGNAL_TYPE, TRACKING_HOT_PRICING_VISIT_SIGNAL_TYPE, TRACKING_HOT_REPEAT_VISITS_MIN_SESSIONS, TRACKING_HOT_REPEAT_VISITS_SIGNAL_TYPE, TRACKING_HOT_SIGNAL_TYPES, TRACKING_HOT_TRIAL_INACTIVE_SIGNAL_TYPE, TRACKING_TOPIC_PATTERN, TRACKING_VISIT_SUMMARY_MAX_BYTES, TRACKING_VISIT_SUMMARY_MAX_TOPICS, TRACKING_VISIT_SUMMARY_SIGNAL_TYPE, type TrackingHotCtaId, type TrackingHotDemoClickData, type TrackingHotPricingVisitData, type TrackingHotRepeatVisitsData, type TrackingHotSignalType, type TrackingHotTrialInactiveData, type TrackingVisitSummaryData, trackingHotDemoClickDataSchema, trackingHotPricingVisitDataSchema, trackingHotRepeatVisitsDataSchema, trackingHotSignalSchemas, trackingHotTrialInactiveDataSchema, trackingVisitSummaryDataSchema };
+export { TRACKING_HOT_CTA_IDS, TRACKING_HOT_DEMO_CLICK_SIGNAL_TYPE, TRACKING_HOT_PRICING_VISIT_SIGNAL_TYPE, TRACKING_HOT_REPEAT_VISITS_MIN_SESSIONS, TRACKING_HOT_REPEAT_VISITS_SIGNAL_TYPE, TRACKING_HOT_SIGNAL_TYPES, TRACKING_HOT_TRIAL_INACTIVE_SIGNAL_TYPE, TRACKING_ID_PATTERN, TRACKING_LINK_VISIT_SIGNAL_TYPE, TRACKING_TOPIC_PATTERN, TRACKING_VISIT_SUMMARY_MAX_BYTES, TRACKING_VISIT_SUMMARY_MAX_TOPICS, TRACKING_VISIT_SUMMARY_SIGNAL_TYPE, type TrackingHotCtaId, type TrackingHotDemoClickData, type TrackingHotPricingVisitData, type TrackingHotRepeatVisitsData, type TrackingHotSignalType, type TrackingHotTrialInactiveData, type TrackingLinkVisitData, type TrackingVisitSummaryData, trackingHotDemoClickDataSchema, trackingHotPricingVisitDataSchema, trackingHotRepeatVisitsDataSchema, trackingHotSignalSchemas, trackingHotTrialInactiveDataSchema, trackingLinkVisitDataSchema, trackingLinkVisitIdempotencyKey, trackingVisitSummaryDataSchema };

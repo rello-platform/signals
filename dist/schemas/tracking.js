@@ -83,6 +83,25 @@ var trackingHotSignalSchemas = {
   [TRACKING_HOT_REPEAT_VISITS_SIGNAL_TYPE]: trackingHotRepeatVisitsDataSchema,
   [TRACKING_HOT_TRIAL_INACTIVE_SIGNAL_TYPE]: trackingHotTrialInactiveDataSchema
 };
+var TRACKING_LINK_VISIT_SIGNAL_TYPE = "tracking.link_visit";
+var TRACKING_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+var trackingIdSchema = z.string().regex(TRACKING_ID_PATTERN, "1-64 characters of A-Z a-z 0-9 _ -");
+var trackingLinkVisitDataSchema = z.object({
+  /** The id the email's `r` token names (GrowthCampaignRecipient or GrowthEntrySend). */
+  recipientId: trackingIdSchema,
+  /** The engine's click id (one `/t/c` hit). */
+  clickId: trackingIdSchema,
+  /** The link's campaign id (`rg`), or null when the link carried none. */
+  rg: trackingIdSchema.nullable(),
+  /** ISO-8601 instant of the page view that made the click a visit. Also the envelope's `timestamp`. */
+  visitAt: z.string().datetime({ offset: true })
+}).strict();
+function trackingLinkVisitIdempotencyKey(clickId) {
+  if (typeof clickId !== "string" || !TRACKING_ID_PATTERN.test(clickId)) {
+    throw new TypeError("trackingLinkVisitIdempotencyKey: clickId must be 1-64 characters of A-Z a-z 0-9 _ -");
+  }
+  return `link_visit:${clickId}`;
+}
 export {
   TRACKING_HOT_CTA_IDS,
   TRACKING_HOT_DEMO_CLICK_SIGNAL_TYPE,
@@ -91,6 +110,8 @@ export {
   TRACKING_HOT_REPEAT_VISITS_SIGNAL_TYPE,
   TRACKING_HOT_SIGNAL_TYPES,
   TRACKING_HOT_TRIAL_INACTIVE_SIGNAL_TYPE,
+  TRACKING_ID_PATTERN,
+  TRACKING_LINK_VISIT_SIGNAL_TYPE,
   TRACKING_TOPIC_PATTERN,
   TRACKING_VISIT_SUMMARY_MAX_BYTES,
   TRACKING_VISIT_SUMMARY_MAX_TOPICS,
@@ -100,6 +121,8 @@ export {
   trackingHotRepeatVisitsDataSchema,
   trackingHotSignalSchemas,
   trackingHotTrialInactiveDataSchema,
+  trackingLinkVisitDataSchema,
+  trackingLinkVisitIdempotencyKey,
   trackingVisitSummaryDataSchema
 };
 //# sourceMappingURL=tracking.js.map

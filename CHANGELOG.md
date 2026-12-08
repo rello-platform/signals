@@ -2,6 +2,18 @@
 
 Release notes before v0.41.0 live in the commit messages of each version's PR (`git log --oneline`); this file starts at the version below.
 
+## v0.46.0
+
+`tracking.link_visit`, the tracking engine's one-per-click Growth email visit (Platform KA prompts 3054 / 3064, amended 3065; Plinko, Growth's PathfinderPro launch emails). Not tagged: the KA gives the tag after the audit.
+
+- Why: a Growth email's button is a raw `/t/c` link (Newsletter Studio sends it with Mailgun click tracking off), so the engine holds the only record of a click, and its push to Rello carried only `tracking.visit_summary` and `tracking.hot.*`. Growth's "human click" (`GrowthEntrySend.humanClickAt`: sale credit and Milo learning) could never fire from the button. Kelly's 4 test clicks on 2026-12-08 were recorded and linked by the engine; Rello saw none.
+- Registers `tracking.link_visit` (exact, active; `ENGAGEMENT`, weight 3, `MEDIUM`, `goalShiftSemantics: false`). Routed to Growth's per-lead handler like the hot moments, so not `SYSTEM`; not buying intent, so outside `buying_surge`, never narrative-material, never an Ably push.
+- New strict payload schema `trackingLinkVisitDataSchema` in `src/schemas/tracking.ts`: `{ recipientId, clickId, rg, visitAt }`. `recipientId` (the id the email's `r` token names), `clickId` and `rg` are the engine's id shape (`TRACKING_ID_PATTERN`, 1-64 of `[A-Za-z0-9_-]`); `rg` may be null (a link with no campaign); `visitAt` ISO-8601. No recipient kind (KA 3065: Rello looks the id up as its resolver does). `.strict()`: no lead or tenant id (they ride on the envelope), no token, address, IP or user agent.
+- Envelope, as `tracking.visit_summary`: `tenantId`, `leadId`, `timestamp` = `visitAt`, `idempotencyKey` = `trackingLinkVisitIdempotencyKey(clickId)` = `link_visit:<clickId>` (throws on a click id the schema would refuse).
+- Exports: `TRACKING_LINK_VISIT_SIGNAL_TYPE`, `TRACKING_ID_PATTERN`, `trackingLinkVisitDataSchema`, `trackingLinkVisitIdempotencyKey`, `TrackingLinkVisitData`.
+- Counts: exact registry 386 → 387, active keys and `dist/signal-registry-keyset.json` exactKeys 378 → 379, family prefixes unchanged at 26.
+- Consumers: Rello pins this tag for Growth's handler (Growth prompt 1460) before the engine sends it (Rello refuses an unregistered type); the Tracking Engine pins it for its sender (Platform prompt 3064).
+
 ## v0.45.0
 
 G7, PathfinderPro's activity signals (Growth's "first win", Plinko G7; spec `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/RELLO-GROWTH-MARKETING/G7-PFP-ACTIVITY-SIGNAL-SPEC-261206.md` §2 and §3). Not tagged: the KA gives the tag after the audit.

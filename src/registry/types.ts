@@ -471,6 +471,8 @@ export type ExactCanonicalSignalType =
   | "tracking.hot.demo_click"
   | "tracking.hot.repeat_visits"
   | "tracking.hot.trial_inactive"
+  // v0.46.0 (Platform KA 3064): the engine's one-per-click Growth email visit, routed to Growth's handler.
+  | "tracking.link_visit"
   // `ticket_created` is a real Rello-internal BEHAVIORAL signal (emitted
   // `journeyStepStalled.ts:439` + `support/inbound-email.ts:185`, weight 5).
   // Emitted BARE/dotless → normalizeSignalType("ticket_created") returns null

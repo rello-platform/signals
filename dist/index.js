@@ -3014,6 +3014,27 @@ var EXACT_REGISTRY = {
     goalShiftSemantics: false,
     lifecycle: "active"
   },
+  // v0.46.0 (Platform KA 3064): the engine's one-per-click Growth email visit
+  // (payload schema `trackingLinkVisitDataSchema`): a person clicked a Growth
+  // email's button and a page view followed within 10 minutes. ROUTED like the
+  // hot moments: Rello's router hands it to Growth's handler, which stamps the
+  // send (GrowthEntrySend.humanClickAt) on the PER-LEAD path, so it must not be
+  // SYSTEM (a SYSTEM key goes down Rello's leadless-audit path). An email
+  // click-through is engagement, not buying intent: ENGAGEMENT keeps it out of
+  // buying_surge's READINESS/BEHAVIORAL allow-list and out of the narrative
+  // cache (`isNarrativeMaterial` false), and goal shift is off. MEDIUM, not
+  // HIGH: `shouldAblyBroadcast` pushes only CRITICAL/HIGH, and Growth, not the
+  // CRM agent, acts on it. Weight 3, beside repeat visits (3) and below a
+  // pricing visit (4) and a demo/book click (5), the engine's own order. The
+  // KA may change weight or priority before the tag.
+  "tracking.link_visit": {
+    type: "tracking.link_visit",
+    weight: 3,
+    category: "ENGAGEMENT",
+    priority: "MEDIUM",
+    goalShiftSemantics: false,
+    lifecycle: "active"
+  },
   // Real Rello-internal BEHAVIORAL signal, emitted BARE/dotless
   // `ticket_created` (`journeyStepStalled.ts:439` + `support/
   // inbound-email.ts:185`, category:"BEHAVIORAL" weight:5). Dotless →
@@ -4664,6 +4685,25 @@ var trackingHotSignalSchemas = {
   [TRACKING_HOT_REPEAT_VISITS_SIGNAL_TYPE]: trackingHotRepeatVisitsDataSchema,
   [TRACKING_HOT_TRIAL_INACTIVE_SIGNAL_TYPE]: trackingHotTrialInactiveDataSchema
 };
+var TRACKING_LINK_VISIT_SIGNAL_TYPE = "tracking.link_visit";
+var TRACKING_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+var trackingIdSchema = z10.string().regex(TRACKING_ID_PATTERN, "1-64 characters of A-Z a-z 0-9 _ -");
+var trackingLinkVisitDataSchema = z10.object({
+  /** The id the email's `r` token names (GrowthCampaignRecipient or GrowthEntrySend). */
+  recipientId: trackingIdSchema,
+  /** The engine's click id (one `/t/c` hit). */
+  clickId: trackingIdSchema,
+  /** The link's campaign id (`rg`), or null when the link carried none. */
+  rg: trackingIdSchema.nullable(),
+  /** ISO-8601 instant of the page view that made the click a visit. Also the envelope's `timestamp`. */
+  visitAt: z10.string().datetime({ offset: true })
+}).strict();
+function trackingLinkVisitIdempotencyKey(clickId) {
+  if (typeof clickId !== "string" || !TRACKING_ID_PATTERN.test(clickId)) {
+    throw new TypeError("trackingLinkVisitIdempotencyKey: clickId must be 1-64 characters of A-Z a-z 0-9 _ -");
+  }
+  return `link_visit:${clickId}`;
+}
 export {
   CONSENT_CAPTURE_OUTCOMES,
   CONSENT_CAPTURE_SURFACE_CHANNELS,
@@ -4703,6 +4743,8 @@ export {
   TRACKING_HOT_REPEAT_VISITS_SIGNAL_TYPE,
   TRACKING_HOT_SIGNAL_TYPES,
   TRACKING_HOT_TRIAL_INACTIVE_SIGNAL_TYPE,
+  TRACKING_ID_PATTERN,
+  TRACKING_LINK_VISIT_SIGNAL_TYPE,
   TRACKING_TOPIC_PATTERN,
   TRACKING_VISIT_SUMMARY_MAX_BYTES,
   TRACKING_VISIT_SUMMARY_MAX_TOPICS,
@@ -4766,6 +4808,8 @@ export {
   trackingHotRepeatVisitsDataSchema,
   trackingHotSignalSchemas,
   trackingHotTrialInactiveDataSchema,
+  trackingLinkVisitDataSchema,
+  trackingLinkVisitIdempotencyKey,
   trackingVisitSummaryDataSchema
 };
 //# sourceMappingURL=index.js.map
