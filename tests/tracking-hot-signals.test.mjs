@@ -63,8 +63,9 @@ describe("tracking.hot.* — registry (v0.42.0 proposed)", () => {
     // and the `rello.upsell.` family, so 382 → 383, 374 → 375, 25 → 26.
     // v0.44.0 (Home Insight H-31, +1 exact): home-scout.homeowner_stream_unsubscribed, so 383 → 384, 375 → 376, families stay 26.
     // v0.45.0 (G7, +2 exact): pathfinder-pro.activity.setup + .first_value, so 384 → 386, 376 → 378, families stay 26.
-    assert.equal(Object.keys(pkg.EXACT_REGISTRY).length, 386);
-    assert.equal(pkg.listActiveSignalTypes().length, 378);
+    // v0.46.0 (+1 exact): tracking.link_visit, so 386 → 387, 378 → 379, families stay 26.
+    assert.equal(Object.keys(pkg.EXACT_REGISTRY).length, 387);
+    assert.equal(pkg.listActiveSignalTypes().length, 379);
     assert.equal(Object.keys(pkg.FAMILY_REGISTRY).length, 26);
   });
 

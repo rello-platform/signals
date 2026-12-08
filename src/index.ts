@@ -74,7 +74,7 @@ export * from "./schemas/market-intel.js";
 // Consent (global `consent.*` namespace — v0.36.0 D-245 `consent.captured`)
 export * from "./schemas/consent.js";
 
-// Tracking engine (v0.41.0 PROPOSED, PLATFORM TRACKING S7-S: `tracking.visit_summary`)
+// Tracking engine (v0.41.0 PLATFORM TRACKING S7-S `tracking.visit_summary`; v0.42.0 `tracking.hot.*`; v0.46.0 `tracking.link_visit`)
 export * from "./schemas/tracking.js";
 
 // Future: a discriminator-style schema map for runtime signalType-keyed validation.

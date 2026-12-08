@@ -2854,6 +2854,27 @@ export const EXACT_REGISTRY: Record<ExactCanonicalSignalType, SignalTypeEntry> =
       goalShiftSemantics: false,
       lifecycle: "active",
     },
+    // v0.46.0 (Platform KA 3064): the engine's one-per-click Growth email visit
+    // (payload schema `trackingLinkVisitDataSchema`): a person clicked a Growth
+    // email's button and a page view followed within 10 minutes. ROUTED like the
+    // hot moments: Rello's router hands it to Growth's handler, which stamps the
+    // send (GrowthEntrySend.humanClickAt) on the PER-LEAD path, so it must not be
+    // SYSTEM (a SYSTEM key goes down Rello's leadless-audit path). An email
+    // click-through is engagement, not buying intent: ENGAGEMENT keeps it out of
+    // buying_surge's READINESS/BEHAVIORAL allow-list and out of the narrative
+    // cache (`isNarrativeMaterial` false), and goal shift is off. MEDIUM, not
+    // HIGH: `shouldAblyBroadcast` pushes only CRITICAL/HIGH, and Growth, not the
+    // CRM agent, acts on it. Weight 3, beside repeat visits (3) and below a
+    // pricing visit (4) and a demo/book click (5), the engine's own order. The
+    // KA may change weight or priority before the tag.
+    "tracking.link_visit": {
+      type: "tracking.link_visit",
+      weight: 3,
+      category: "ENGAGEMENT",
+      priority: "MEDIUM",
+      goalShiftSemantics: false,
+      lifecycle: "active",
+    },
     // Real Rello-internal BEHAVIORAL signal, emitted BARE/dotless
     // `ticket_created` (`journeyStepStalled.ts:439` + `support/
     // inbound-email.ts:185`, category:"BEHAVIORAL" weight:5). Dotless →

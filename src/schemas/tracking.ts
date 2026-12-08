@@ -182,3 +182,67 @@ export type TrackingHotPricingVisitData = z.infer<typeof trackingHotPricingVisit
 export type TrackingHotDemoClickData = z.infer<typeof trackingHotDemoClickDataSchema>;
 export type TrackingHotRepeatVisitsData = z.infer<typeof trackingHotRepeatVisitsDataSchema>;
 export type TrackingHotTrialInactiveData = z.infer<typeof trackingHotTrialInactiveDataSchema>;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PLATFORM TRACKING — `tracking.link_visit` (v0.46.0; Platform KA prompts 3054,
+// 3064, amended 3065).
+//
+// A Growth email's button is a raw `/t/c` link (Newsletter Studio sends it with
+// Mailgun click tracking off), so the tracking engine holds the only record of
+// the click. The engine sends ONE `tracking.link_visit` per click, at the moment
+// the click's FRESH visit answer is `ok`: a page.view within the engine's
+// 10-minute rule made the hit a visit (`tracking.click.visit_at`), then Rello's
+// resolver named the lead. Human = a visit, never a ua/asn class: a scanner's
+// pre-click with no page view never sends; a person on a page without the
+// engine's script is missed (an undercount, the accepted side). Rello's Growth
+// handler stamps the send from it (GrowthEntrySend.humanClickAt, once).
+//
+// The envelope, OUTSIDE this payload, like `tracking.visit_summary`:
+// `tenantId`, `leadId` (the resolved lead), `signalType: "tracking.link_visit"`,
+// `timestamp` = `visitAt`, `idempotencyKey` = `trackingLinkVisitIdempotencyKey
+// (clickId)` = `link_visit:<clickId>` (one per click, the same on every retry).
+//
+// `recipientId` is the id the email's `r` token names (a GrowthCampaignRecipient
+// or a GrowthEntrySend id). No kind rides with it (KA 3065): Rello looks the id
+// up the way its resolver does, the campaign recipients first in the envelope's
+// tenant, else the entry sends.
+//
+// What this payload never carries: the token or its MAC, an address, an IP, a
+// user agent or its class. `.strict()` makes that a refusal, not a convention.
+// Not a gate (§23): the engine sends every click that qualifies; nothing here
+// holds anything else back.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const TRACKING_LINK_VISIT_SIGNAL_TYPE = "tracking.link_visit" as const;
+
+/** The engine's id shape (a click id, a link's `rg`, a token's recipient id): 1–64 of `[A-Za-z0-9_-]`. */
+export const TRACKING_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+
+const trackingIdSchema = z.string().regex(TRACKING_ID_PATTERN, "1-64 characters of A-Z a-z 0-9 _ -");
+
+export const trackingLinkVisitDataSchema = z
+  .object({
+    /** The id the email's `r` token names (GrowthCampaignRecipient or GrowthEntrySend). */
+    recipientId: trackingIdSchema,
+    /** The engine's click id (one `/t/c` hit). */
+    clickId: trackingIdSchema,
+    /** The link's campaign id (`rg`), or null when the link carried none. */
+    rg: trackingIdSchema.nullable(),
+    /** ISO-8601 instant of the page view that made the click a visit. Also the envelope's `timestamp`. */
+    visitAt: z.string().datetime({ offset: true }),
+  })
+  .strict();
+
+export type TrackingLinkVisitData = z.infer<typeof trackingLinkVisitDataSchema>;
+
+/**
+ * The envelope's idempotencyKey for one click: `link_visit:<clickId>`. Identical on every attempt for that
+ * click, distinct per click (Rello dedups on tenantId + idempotencyKey; a click id is unique per tenant).
+ * Throws on a click id the payload schema would refuse, so no key is ever made for a click that cannot be sent.
+ */
+export function trackingLinkVisitIdempotencyKey(clickId: string): string {
+  if (typeof clickId !== "string" || !TRACKING_ID_PATTERN.test(clickId)) {
+    throw new TypeError("trackingLinkVisitIdempotencyKey: clickId must be 1-64 characters of A-Z a-z 0-9 _ -");
+  }
+  return `link_visit:${clickId}`;
+}
