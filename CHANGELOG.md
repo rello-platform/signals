@@ -2,6 +2,18 @@
 
 Release notes before v0.41.0 live in the commit messages of each version's PR (`git log --oneline`); this file starts at the version below.
 
+## v0.47.0
+
+Home Insight HI-76, the net-sheet look (HOME INSIGHT KA prompt 585; spec RELLO-HOME-INSIGHT §10a items 5 + 13 and the HI-76 block). Not tagged: the Platform KA reviews before the tag.
+
+- Why: Home Scout PR #629 sends `home-scout.homeowner_net_sheet_viewed` when a homeowner signed in to their Home Insight page gets a Seller Net-Sheet result, and Rello throws `UnregisteredSignalTypeError` for a type no registry entry names (Rello `src/lib/signals/category.ts`). Rello's half (a later unit) writes the timeline row "Looked at what they'd walk away with", a Five Before 9 reason, and alerts the agent and the loan officer.
+- Registers `home-scout.homeowner_net_sheet_viewed` (exact, active; `READINESS`, weight 6, `HIGH`, `goalShiftSemantics: true`). Category, weight and goal shift as `home-scout.net_sheet_calculated`, the calculator's own result signal: the same act, by an identified owner. Weight 6 makes it narrative-material (`READINESS` at weight >= 5). Priority `HIGH`, not `MEDIUM`: the look is alert-worthy, and `HIGH` equals the envelope priority Home Scout sends; Rello's classifier takes the envelope's priority first, so registry and envelope agree. No family.
+- New strict payload schema `homeScoutHomeownerNetSheetViewedDataSchema` in `src/schemas/home-scout.ts`: `{ viewedAt, agentSlug, interactionId, toolSource, estimatedSalePrice?, netProceeds? }`. `viewedAt` ISO-8601 UTC; the three strings non-empty; the figures optional finite numbers (`netProceeds` may be negative), absent when Home Scout does not have them. `.strict()`: no tenant or lead id (the ApiKey and the envelope carry them).
+- Envelope (Home Scout's): `leadId` the homeowner's, `priority: "high"`, `idempotencyKey` `hi-net-sheet-viewed:<leadId>:<YYYY-MM-DD>` (UTC day; once per homeowner per day by Rello's SignalLog dedup).
+- Exports: `HOME_SCOUT_HOMEOWNER_NET_SHEET_VIEWED_SIGNAL_TYPE`, `homeScoutHomeownerNetSheetViewedDataSchema`, `HomeScoutHomeownerNetSheetViewedData`.
+- Counts: exact registry 387 → 388, active keys and `dist/signal-registry-keyset.json` exactKeys 379 → 380, family prefixes unchanged at 26.
+- Consumers: Home Scout #629 re-pins to this tag before it merges; Rello re-pins in its HI-76 unit before it reads the signal.
+
 ## v0.46.0
 
 `tracking.link_visit`, the tracking engine's one-per-click Growth email visit (Platform KA prompts 3054 / 3064, amended 3065; Plinko, Growth's PathfinderPro launch emails). Not tagged: the KA gives the tag after the audit.

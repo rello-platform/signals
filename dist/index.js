@@ -951,6 +951,31 @@ var EXACT_REGISTRY = {
     goalShiftSemantics: false,
     lifecycle: "active"
   },
+  // ── HOME INSIGHT HI-76 (v0.47.0) ──
+  // A homeowner signed in to their Home Insight page gets a Seller Net-Sheet
+  // result: "what they'd walk away with" (spec RELLO-HOME-INSIGHT §10a items 5
+  // + 13). Home Scout sends it once per homeowner per UTC day (envelope key
+  // `hi-net-sheet-viewed:<leadId>:<YYYY-MM-DD>`), only for a verified, non-preview
+  // homeowner session naming the interaction's own tenant and lead. Rello writes
+  // the timeline row "Looked at what they'd walk away with", a Five Before 9
+  // reason, and an alert to the agent AND the loan officer.
+  // READINESS / weight 6 / goal-shifting, as `home-scout.net_sheet_calculated`
+  // (the calculator's result signal, seeded from Rello's constants): the same act
+  // by an identified owner, a selling-readiness fact. Weight 6 is narrative-
+  // material (READINESS >= 5), so Rello rebuilds the Lead Story. Priority HIGH,
+  // not net_sheet_calculated's MEDIUM: the act is alert-worthy (Kelly's walk,
+  // item 13), and it equals the `priority: "high"` Home Scout puts on the
+  // envelope. Rello's classifier takes the envelope's priority first (Rello
+  // classifier.ts), so the two must not disagree. Exact key, no family. Strict
+  // payload `homeScoutHomeownerNetSheetViewedDataSchema` (src/schemas/home-scout.ts).
+  "home-scout.homeowner_net_sheet_viewed": {
+    type: "home-scout.homeowner_net_sheet_viewed",
+    weight: 6,
+    category: "READINESS",
+    priority: "HIGH",
+    goalShiftSemantics: true,
+    lifecycle: "active"
+  },
   "home-scout.homeowner_magic_link_issued": {
     type: "home-scout.homeowner_magic_link_issued",
     weight: 3,
@@ -4414,6 +4439,15 @@ var HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM = "home-insight-monthly";
 var homeScoutHomeownerStreamUnsubscribedDataSchema = z3.object({
   stream: z3.literal(HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM)
 }).strict();
+var HOME_SCOUT_HOMEOWNER_NET_SHEET_VIEWED_SIGNAL_TYPE = "home-scout.homeowner_net_sheet_viewed";
+var homeScoutHomeownerNetSheetViewedDataSchema = z3.object({
+  viewedAt: z3.string().datetime(),
+  agentSlug: z3.string().min(1),
+  interactionId: z3.string().min(1),
+  toolSource: z3.string().min(1),
+  estimatedSalePrice: z3.number().optional(),
+  netProceeds: z3.number().optional()
+}).strict();
 
 // src/schemas/harvest-home.ts
 import { z as z4 } from "zod";
@@ -4712,6 +4746,7 @@ export {
   FAMILY_REGISTRY,
   HOME_SCOUT_HOMEOWNER_LOAN_CORRECTED_SIGNAL_TYPE,
   HOME_SCOUT_HOMEOWNER_LOAN_CORRECTION_FIELDS,
+  HOME_SCOUT_HOMEOWNER_NET_SHEET_VIEWED_SIGNAL_TYPE,
   HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_SIGNAL_TYPE,
   HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM,
   HOME_SCOUT_REALTOR_INTAKE_ERRORS,
@@ -4755,6 +4790,7 @@ export {
   hhLeadIntakeDataSchema,
   homeReadyIntentTargetCrossedDataSchema,
   homeScoutHomeownerLoanCorrectedDataSchema,
+  homeScoutHomeownerNetSheetViewedDataSchema,
   homeScoutHomeownerStreamUnsubscribedDataSchema,
   homeScoutRealtorProspectIntakeReceivedDataSchema,
   homeScoutRealtorScenarioFactsSchema,

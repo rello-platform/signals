@@ -207,9 +207,19 @@ var HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM = "home-insight-monthly";
 var homeScoutHomeownerStreamUnsubscribedDataSchema = z.object({
   stream: z.literal(HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM)
 }).strict();
+var HOME_SCOUT_HOMEOWNER_NET_SHEET_VIEWED_SIGNAL_TYPE = "home-scout.homeowner_net_sheet_viewed";
+var homeScoutHomeownerNetSheetViewedDataSchema = z.object({
+  viewedAt: z.string().datetime(),
+  agentSlug: z.string().min(1),
+  interactionId: z.string().min(1),
+  toolSource: z.string().min(1),
+  estimatedSalePrice: z.number().optional(),
+  netProceeds: z.number().optional()
+}).strict();
 export {
   HOME_SCOUT_HOMEOWNER_LOAN_CORRECTED_SIGNAL_TYPE,
   HOME_SCOUT_HOMEOWNER_LOAN_CORRECTION_FIELDS,
+  HOME_SCOUT_HOMEOWNER_NET_SHEET_VIEWED_SIGNAL_TYPE,
   HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_SIGNAL_TYPE,
   HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM,
   HOME_SCOUT_REALTOR_INTAKE_ERRORS,
@@ -218,6 +228,7 @@ export {
   HOME_SCOUT_REALTOR_PROSPECT_INTAKE_SIGNAL_TYPE,
   HOME_SCOUT_REALTOR_WORK_FOCUSES,
   homeScoutHomeownerLoanCorrectedDataSchema,
+  homeScoutHomeownerNetSheetViewedDataSchema,
   homeScoutHomeownerStreamUnsubscribedDataSchema,
   homeScoutRealtorProspectIntakeReceivedDataSchema,
   homeScoutRealtorScenarioFactsSchema,

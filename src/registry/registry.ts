@@ -887,6 +887,31 @@ export const EXACT_REGISTRY: Record<ExactCanonicalSignalType, SignalTypeEntry> =
       goalShiftSemantics: false,
       lifecycle: "active",
     },
+    // ── HOME INSIGHT HI-76 (v0.47.0) ──
+    // A homeowner signed in to their Home Insight page gets a Seller Net-Sheet
+    // result: "what they'd walk away with" (spec RELLO-HOME-INSIGHT §10a items 5
+    // + 13). Home Scout sends it once per homeowner per UTC day (envelope key
+    // `hi-net-sheet-viewed:<leadId>:<YYYY-MM-DD>`), only for a verified, non-preview
+    // homeowner session naming the interaction's own tenant and lead. Rello writes
+    // the timeline row "Looked at what they'd walk away with", a Five Before 9
+    // reason, and an alert to the agent AND the loan officer.
+    // READINESS / weight 6 / goal-shifting, as `home-scout.net_sheet_calculated`
+    // (the calculator's result signal, seeded from Rello's constants): the same act
+    // by an identified owner, a selling-readiness fact. Weight 6 is narrative-
+    // material (READINESS >= 5), so Rello rebuilds the Lead Story. Priority HIGH,
+    // not net_sheet_calculated's MEDIUM: the act is alert-worthy (Kelly's walk,
+    // item 13), and it equals the `priority: "high"` Home Scout puts on the
+    // envelope. Rello's classifier takes the envelope's priority first (Rello
+    // classifier.ts), so the two must not disagree. Exact key, no family. Strict
+    // payload `homeScoutHomeownerNetSheetViewedDataSchema` (src/schemas/home-scout.ts).
+    "home-scout.homeowner_net_sheet_viewed": {
+      type: "home-scout.homeowner_net_sheet_viewed",
+      weight: 6,
+      category: "READINESS",
+      priority: "HIGH",
+      goalShiftSemantics: true,
+      lifecycle: "active",
+    },
     "home-scout.homeowner_magic_link_issued": {
       type: "home-scout.homeowner_magic_link_issued",
       weight: 3,
