@@ -153,6 +153,7 @@ export type ExactCanonicalSignalType =
   | "home-scout.homeowner_loan_corrected"
   | "home-scout.homeowner_magic_link_issued"
   | "home-scout.homeowner_magic_link_verified"
+  | "home-scout.homeowner_net_sheet_viewed"
   | "home-scout.homeowner_stream_unsubscribed"
   | "home-scout.homeready_handoff_exhausted"
   | "home-scout.homeready_handoff_failed"

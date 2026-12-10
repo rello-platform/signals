@@ -364,3 +364,43 @@ export const homeScoutHomeownerStreamUnsubscribedDataSchema = z
 export type HomeScoutHomeownerStreamUnsubscribedData = z.infer<
   typeof homeScoutHomeownerStreamUnsubscribedDataSchema
 >;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// `home-scout.homeowner_net_sheet_viewed` (v0.47.0, Home Insight HI-76)
+//
+// A homeowner signed in to their Home Insight page gets a Seller Net-Sheet
+// result. Home Scout records the calculation (the server re-runs the calculator
+// on the figures that were on screen) and sends this once per homeowner per UTC
+// day. Contract v1, as Home Scout PR #629 sends it:
+//   viewedAt            ISO-8601 UTC instant Home Scout recorded the result
+//   agentSlug           the agent site the homeowner is signed in on
+//   interactionId       the Home Scout ToolInteraction the result is stored on
+//   toolSource          where the tool ran: "homeowner-hub" = on their page;
+//                       any other value is the public tool page's source
+//   estimatedSalePrice  OPTIONAL: the sale price the result was computed on
+//   netProceeds         OPTIONAL: what they'd walk away with; may be negative
+// A figure Home Scout does not have is left OUT, never sent as 0 or null.
+//
+// `.strict()`: an unknown key is refused; in particular neither `tenantId` nor
+// `leadId` rides the payload (Rello takes the tenant from the ApiKey and the
+// lead from the envelope), as `home-scout.homeowner_loan_corrected` and
+// `home-scout.homeowner_stream_unsubscribed` already refuse them.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const HOME_SCOUT_HOMEOWNER_NET_SHEET_VIEWED_SIGNAL_TYPE =
+  "home-scout.homeowner_net_sheet_viewed" as const;
+
+export const homeScoutHomeownerNetSheetViewedDataSchema = z
+  .object({
+    viewedAt: z.string().datetime(),
+    agentSlug: z.string().min(1),
+    interactionId: z.string().min(1),
+    toolSource: z.string().min(1),
+    estimatedSalePrice: z.number().optional(),
+    netProceeds: z.number().optional(),
+  })
+  .strict();
+
+export type HomeScoutHomeownerNetSheetViewedData = z.infer<
+  typeof homeScoutHomeownerNetSheetViewedDataSchema
+>;

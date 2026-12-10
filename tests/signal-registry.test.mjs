@@ -134,7 +134,8 @@ describe("EXACT_REGISTRY — per-entry completeness", () => {
     // v0.44.0 (+1): home-scout.homeowner_stream_unsubscribed (active — Home Insight H-31 stream stop), so 383→384.
     // v0.45.0 (+2): pathfinder-pro.activity.setup + pathfinder-pro.activity.first_value (active — G7 PFP activity signals), so 384→386.
     // v0.46.0 (+1): tracking.link_visit (active — the engine's Growth-email click visit, Platform KA 3064), so 386→387.
-    assert.equal(Object.keys(EXACT_REGISTRY).length, 387);
+    // v0.47.0 (+1): home-scout.homeowner_net_sheet_viewed (active — Home Insight HI-76 net-sheet look), so 387→388.
+    assert.equal(Object.keys(EXACT_REGISTRY).length, 388);
   });
 
   it("every entry declares weight(1-10) + category + goalShiftSemantics + lifecycle, and key matches .type", () => {
@@ -1127,7 +1128,8 @@ describe("listActiveSignalTypes", () => {
     // v0.44.0 (+1): home-scout.homeowner_stream_unsubscribed (active), so 375→376.
     // v0.45.0 (+2): pathfinder-pro.activity.setup + pathfinder-pro.activity.first_value (active), so 376→378.
     // v0.46.0 (+1): tracking.link_visit (active), so 378→379.
-    assert.equal(listActiveSignalTypes().length, 379);
+    // v0.47.0 (+1): home-scout.homeowner_net_sheet_viewed (active), so 379→380.
+    assert.equal(listActiveSignalTypes().length, 380);
   });
 });
 
@@ -1169,7 +1171,7 @@ describe("dist/signal-registry-keyset.json — full emitted keyspace", () => {
     ),
   );
 
-  it("exactKeys count == active exact registry entries (379)", () => {
+  it("exactKeys count == active exact registry entries (380)", () => {
     // v0.21.0 (+2): pathfinder-pro.quick_estimate_completed +
     // pathfinder-pro.prequal_verdict_received (both active), so 358→360.
     // v0.22.0 (+1): pathfinder-pro.hecm_lead_saved (active), so 360→361.
@@ -1190,7 +1192,8 @@ describe("dist/signal-registry-keyset.json — full emitted keyspace", () => {
     // v0.44.0 (+1): home-scout.homeowner_stream_unsubscribed (active), so 375→376.
     // v0.45.0 (+2): pathfinder-pro.activity.setup + pathfinder-pro.activity.first_value (active), so 376→378.
     // v0.46.0 (+1): tracking.link_visit (active), so 378→379.
-    assert.equal(keyset.exactKeys.length, 379);
+    // v0.47.0 (+1): home-scout.homeowner_net_sheet_viewed (active), so 379→380.
+    assert.equal(keyset.exactKeys.length, 380);
     assert.equal(keyset.exactKeys.length, listActiveSignalTypes().length);
   });
 
