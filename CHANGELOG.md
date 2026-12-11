@@ -2,6 +2,22 @@
 
 Release notes before v0.41.0 live in the commit messages of each version's PR (`git log --oneline`); this file starts at the version below.
 
+## v0.48.0
+
+Farms F-P1 (Platform KA prompt 3342; spec RELLO-HOME-INSIGHT FARMS-SPEC-261211 §4.2 signals row, §5 item 16, §6 F-P1). The farm homeowner page's two signals, and `farmId` on the homeowner-hub booking request. Not tagged: the Platform KA reviews before the tag.
+
+- Why: Home Scout's public farm page (F-12, behind `ENABLE_FARM_PAGES`) sends these, and Rello throws `UnregisteredSignalTypeError` for a type no registry entry names (Rello `src/lib/signals/category.ts`). Rello's handlers are F-13.
+- Registers `home-scout.farm_page_opened` (exact, active; `SYSTEM`, weight 1, no priority, `goalShiftSemantics: false`). A scan of the mailer's QR code: anonymous, leadless (envelope leadId ""). SYSTEM because it must never be routable to a lead: Rello sends SYSTEM down its lead-less audit path, keeps it out of readinessTrend and buying_surge, and SYSTEM is never narrative-material. Every axis as `home-scout.pfp_intake_dead`, the spoke-emitted leadless precedent (also `pathfinder-pro.activity.*`).
+- Registers `home-scout.farm_page_saved` (exact, active; `BEHAVIORAL`, weight 5, `MEDIUM`, `goalShiftSemantics: true`). The homeowner confirmed "Save my home page"; the envelope carries the farm lead. Every axis as `home-scout.homeowner_loan_corrected`, a homeowner's own act on their Home Insight page that Rello records on the lead: weight 5 is the least that makes BEHAVIORAL narrative-material (Rello's timeline row "Saved their page"). `MEDIUM`, not `HIGH`: a save is not a request and the spec alerts on requests and bookings.
+- New strict payload schemas in `src/schemas/home-scout.ts`:
+  - `homeScoutFarmPageOpenedDataSchema`: `{ openedAt, pageToken }`. Nothing that names the person: a lead, tenant, contact, owner name, farm or parcel id is refused.
+  - `homeScoutFarmPageSavedDataSchema`: `{ savedAt, agentSlug, farmId }`. No tenant, lead or contact.
+  - `homeScoutHubBookingRequestDataSchema`: the first payload schema for `signal.tool.book-a-call.requested` with `source: "homeowner-hub"` (HI-59), written to today's Home Scout wire exactly (`{ source, hostAgentId, agentId, meetingTypeSlug? }`) plus an optional `farmId`. Not a new registry key: the type still resolves through the `signal.tool.` family.
+- Not changed: `rello.meeting_booked` (the booked meeting). Rello emits and reads it, and no payload schema for it exists in this package; Rello's F-13 adds `farmId` to its own payload.
+- Exports: `HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE`, `HOME_SCOUT_FARM_PAGE_SAVED_SIGNAL_TYPE`, `HOME_SCOUT_HUB_BOOKING_REQUEST_SIGNAL_TYPE`, the three schemas and their `HomeScout…Data` types.
+- Counts: exact registry 388 → 390, active keys and `dist/signal-registry-keyset.json` exactKeys 380 → 382, family prefixes unchanged at 26.
+- Consumers today: none (0). Home Scout F-12 and Rello F-13 re-pin to this tag when they are built.
+
 ## v0.47.0
 
 Home Insight HI-76, the net-sheet look (HOME INSIGHT KA prompt 585; spec RELLO-HOME-INSIGHT §10a items 5 + 13 and the HI-76 block). Not tagged: the Platform KA reviews before the tag.

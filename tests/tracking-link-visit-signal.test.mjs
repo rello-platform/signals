@@ -61,10 +61,11 @@ describe("tracking.link_visit — registry (v0.46.0)", () => {
     assert.ok(keyset.exactKeys.includes(KEY));
   });
 
-  it("the registry grew by exactly this key: 386 → 387 exact, 378 → 379 active, families unchanged at 26; v0.47.0 then 388 / 380", () => {
+  it("the registry grew by exactly this key: 386 → 387 exact, 378 → 379 active, families unchanged at 26; v0.47.0 then 388 / 380; v0.48.0 then 390 / 382", () => {
     // v0.47.0 (Home Insight HI-76, +1 exact): home-scout.homeowner_net_sheet_viewed, so 387 → 388, 379 → 380.
-    assert.equal(Object.keys(pkg.EXACT_REGISTRY).length, 388);
-    assert.equal(pkg.listActiveSignalTypes().length, 380);
+    // v0.48.0 (Farms F-P1, +2 exact): home-scout.farm_page_opened + .farm_page_saved, so 388 → 390, 380 → 382.
+    assert.equal(Object.keys(pkg.EXACT_REGISTRY).length, 390);
+    assert.equal(pkg.listActiveSignalTypes().length, 382);
     assert.equal(Object.keys(pkg.FAMILY_REGISTRY).length, 26);
   });
 });
