@@ -77,7 +77,7 @@ Per BPB §9.1 step 2, every new cross-app signal type lands here as a zod schema
 Each schema file is keyed by the **emitting app** (the canonical owner per APP-OWNERSHIP-MATRIX one-engine-per-class lock):
 
 - `src/schemas/open-house-hub.ts` — OHH-emitted signals
-- `src/schemas/home-scout.ts` — HS-emitted signals (`home-scout.homeowner_net_sheet_viewed` v0.47.0, Home Insight HI-76)
+- `src/schemas/home-scout.ts` — HS-emitted signals (`home-scout.homeowner_net_sheet_viewed` v0.47.0, Home Insight HI-76; `home-scout.farm_page_opened`, `home-scout.farm_page_saved` and the homeowner-hub booking request's `farmId` v0.48.0, Farms F-P1)
 - `src/schemas/harvest-home.ts` — HH-emitted signals
 - `src/schemas/report-engine.ts` — Report-Engine-emitted signals
 - `src/schemas/pathfinder-pro.ts` — PFP-emitted signals

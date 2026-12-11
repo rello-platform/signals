@@ -146,6 +146,8 @@ export type ExactCanonicalSignalType =
   | "home-scout.embed_loaded"
   | "home-scout.equity_check_returned"
   | "home-scout.expired_analysis_requested"
+  | "home-scout.farm_page_opened"
+  | "home-scout.farm_page_saved"
   | "home-scout.form_submitted"
   | "home-scout.fsbo_net_sheet_requested"
   | "home-scout.home_value_requested"

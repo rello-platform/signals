@@ -135,7 +135,8 @@ describe("EXACT_REGISTRY — per-entry completeness", () => {
     // v0.45.0 (+2): pathfinder-pro.activity.setup + pathfinder-pro.activity.first_value (active — G7 PFP activity signals), so 384→386.
     // v0.46.0 (+1): tracking.link_visit (active — the engine's Growth-email click visit, Platform KA 3064), so 386→387.
     // v0.47.0 (+1): home-scout.homeowner_net_sheet_viewed (active — Home Insight HI-76 net-sheet look), so 387→388.
-    assert.equal(Object.keys(EXACT_REGISTRY).length, 388);
+    // v0.48.0 (+2): home-scout.farm_page_opened + home-scout.farm_page_saved (active — Farms F-P1), so 388→390.
+    assert.equal(Object.keys(EXACT_REGISTRY).length, 390);
   });
 
   it("every entry declares weight(1-10) + category + goalShiftSemantics + lifecycle, and key matches .type", () => {
@@ -1129,7 +1130,8 @@ describe("listActiveSignalTypes", () => {
     // v0.45.0 (+2): pathfinder-pro.activity.setup + pathfinder-pro.activity.first_value (active), so 376→378.
     // v0.46.0 (+1): tracking.link_visit (active), so 378→379.
     // v0.47.0 (+1): home-scout.homeowner_net_sheet_viewed (active), so 379→380.
-    assert.equal(listActiveSignalTypes().length, 380);
+    // v0.48.0 (+2): home-scout.farm_page_opened + home-scout.farm_page_saved (active), so 380→382.
+    assert.equal(listActiveSignalTypes().length, 382);
   });
 });
 
@@ -1171,7 +1173,7 @@ describe("dist/signal-registry-keyset.json — full emitted keyspace", () => {
     ),
   );
 
-  it("exactKeys count == active exact registry entries (380)", () => {
+  it("exactKeys count == active exact registry entries (382)", () => {
     // v0.21.0 (+2): pathfinder-pro.quick_estimate_completed +
     // pathfinder-pro.prequal_verdict_received (both active), so 358→360.
     // v0.22.0 (+1): pathfinder-pro.hecm_lead_saved (active), so 360→361.
@@ -1193,7 +1195,8 @@ describe("dist/signal-registry-keyset.json — full emitted keyspace", () => {
     // v0.45.0 (+2): pathfinder-pro.activity.setup + pathfinder-pro.activity.first_value (active), so 376→378.
     // v0.46.0 (+1): tracking.link_visit (active), so 378→379.
     // v0.47.0 (+1): home-scout.homeowner_net_sheet_viewed (active), so 379→380.
-    assert.equal(keyset.exactKeys.length, 380);
+    // v0.48.0 (+2): home-scout.farm_page_opened + home-scout.farm_page_saved (active), so 380→382.
+    assert.equal(keyset.exactKeys.length, 382);
     assert.equal(keyset.exactKeys.length, listActiveSignalTypes().length);
   });
 

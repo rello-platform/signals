@@ -65,8 +65,9 @@ describe("tracking.hot.* — registry (v0.42.0 proposed)", () => {
     // v0.45.0 (G7, +2 exact): pathfinder-pro.activity.setup + .first_value, so 384 → 386, 376 → 378, families stay 26.
     // v0.46.0 (+1 exact): tracking.link_visit, so 386 → 387, 378 → 379, families stay 26.
     // v0.47.0 (Home Insight HI-76, +1 exact): home-scout.homeowner_net_sheet_viewed, so 387 → 388, 379 → 380, families stay 26.
-    assert.equal(Object.keys(pkg.EXACT_REGISTRY).length, 388);
-    assert.equal(pkg.listActiveSignalTypes().length, 380);
+    // v0.48.0 (Farms F-P1, +2 exact): home-scout.farm_page_opened + .farm_page_saved, so 388 → 390, 380 → 382, families stay 26.
+    assert.equal(Object.keys(pkg.EXACT_REGISTRY).length, 390);
+    assert.equal(pkg.listActiveSignalTypes().length, 382);
     assert.equal(Object.keys(pkg.FAMILY_REGISTRY).length, 26);
   });
 

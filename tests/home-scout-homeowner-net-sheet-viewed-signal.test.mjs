@@ -73,9 +73,10 @@ describe("home-scout.homeowner_net_sheet_viewed · registered READINESS, weight 
     assert.equal(keyset.familyPrefixes.some((p) => KEY.startsWith(p)), false);
   });
 
-  it("the registry grew by exactly this key: 387 → 388 exact, 379 → 380 active, families unchanged at 26", () => {
-    assert.equal(Object.keys(EXACT_REGISTRY).length, 388);
-    assert.equal(listActiveSignalTypes().length, 380);
+  it("the registry grew by exactly this key: 387 → 388 exact, 379 → 380 active, families unchanged at 26; v0.48.0 then 390 / 382", () => {
+    // v0.48.0 (Farms F-P1, +2 exact): home-scout.farm_page_opened + .farm_page_saved, so 388 → 390, 380 → 382.
+    assert.equal(Object.keys(EXACT_REGISTRY).length, 390);
+    assert.equal(listActiveSignalTypes().length, 382);
     assert.equal(Object.keys(FAMILY_REGISTRY).length, 26);
   });
 });

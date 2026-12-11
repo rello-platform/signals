@@ -216,20 +216,45 @@ var homeScoutHomeownerNetSheetViewedDataSchema = z.object({
   estimatedSalePrice: z.number().optional(),
   netProceeds: z.number().optional()
 }).strict();
+var HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE = "home-scout.farm_page_opened";
+var homeScoutFarmPageOpenedDataSchema = z.object({
+  openedAt: z.string().datetime(),
+  pageToken: z.string().min(1)
+}).strict();
+var HOME_SCOUT_FARM_PAGE_SAVED_SIGNAL_TYPE = "home-scout.farm_page_saved";
+var homeScoutFarmPageSavedDataSchema = z.object({
+  savedAt: z.string().datetime(),
+  agentSlug: z.string().min(1),
+  farmId: z.string().min(1)
+}).strict();
+var HOME_SCOUT_HUB_BOOKING_REQUEST_SIGNAL_TYPE = "signal.tool.book-a-call.requested";
+var homeScoutHubBookingRequestDataSchema = z.object({
+  source: z.literal("homeowner-hub"),
+  hostAgentId: z.string().min(1),
+  agentId: z.string().min(1),
+  meetingTypeSlug: z.string().min(1).optional(),
+  farmId: z.string().min(1).optional()
+}).strict();
 export {
+  HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE,
+  HOME_SCOUT_FARM_PAGE_SAVED_SIGNAL_TYPE,
   HOME_SCOUT_HOMEOWNER_LOAN_CORRECTED_SIGNAL_TYPE,
   HOME_SCOUT_HOMEOWNER_LOAN_CORRECTION_FIELDS,
   HOME_SCOUT_HOMEOWNER_NET_SHEET_VIEWED_SIGNAL_TYPE,
   HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_SIGNAL_TYPE,
   HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM,
+  HOME_SCOUT_HUB_BOOKING_REQUEST_SIGNAL_TYPE,
   HOME_SCOUT_REALTOR_INTAKE_ERRORS,
   HOME_SCOUT_REALTOR_INTAKE_FORBIDDEN_FIELDS,
   HOME_SCOUT_REALTOR_INTAKE_INTENTS,
   HOME_SCOUT_REALTOR_PROSPECT_INTAKE_SIGNAL_TYPE,
   HOME_SCOUT_REALTOR_WORK_FOCUSES,
+  homeScoutFarmPageOpenedDataSchema,
+  homeScoutFarmPageSavedDataSchema,
   homeScoutHomeownerLoanCorrectedDataSchema,
   homeScoutHomeownerNetSheetViewedDataSchema,
   homeScoutHomeownerStreamUnsubscribedDataSchema,
+  homeScoutHubBookingRequestDataSchema,
   homeScoutRealtorProspectIntakeReceivedDataSchema,
   homeScoutRealtorScenarioFactsSchema,
   homeScoutRealtorScenarioRequestSchema,

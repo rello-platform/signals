@@ -819,6 +819,48 @@ export const EXACT_REGISTRY: Record<ExactCanonicalSignalType, SignalTypeEntry> =
       goalShiftSemantics: true,
       lifecycle: "active",
     },
+    // ── FARMS F-P1 (v0.48.0) ──
+    // The farm homeowner page (Home Scout `/{agentSlug}/h/{token}`, FARMS-SPEC
+    // F-12): a mailer's QR code opens a public page for one home of an agent's farm.
+    //
+    // `farm_page_opened`: a scan opened it. ANONYMOUS by design ("Scanning the code
+    // doesn't tell Jordan who you are"): the payload is the page token and the time,
+    // and the envelope carries NO lead (leadless, envelope leadId ""). Rello's handler
+    // (F-13) writes a FarmHome activity row from the token and claims no identity. It
+    // must never be routable to a lead, so it is SYSTEM: Rello sends a SYSTEM key down
+    // the LEADLESS-AUDIT classification (its check:signal-handlers / classifyKey; the
+    // lead path never sees it), its NON_LEAD_INTENT_CATEGORIES keep it out of
+    // readinessTrend and buying_surge, and `isNarrativeMaterial` is false for SYSTEM at
+    // any weight. Precedent followed on every axis: home-scout.pfp_intake_dead (and
+    // pathfinder-pro.activity.*), the spoke-emitted LEADLESS signals: SYSTEM, weight 1,
+    // goalShiftSemantics false, no priority (weight-band LOW), active, no `tier`.
+    // Strict payload `homeScoutFarmPageOpenedDataSchema`.
+    "home-scout.farm_page_opened": {
+      type: "home-scout.farm_page_opened",
+      weight: 1,
+      category: "SYSTEM",
+      goalShiftSemantics: false,
+      lifecycle: "active",
+    },
+    // `farm_page_saved`: the homeowner confirmed "Save my home page" (a one-use 24 h
+    // emailed link); Home Scout binds their session to that farm lead and sends this
+    // with the lead on the envelope. Rello writes the timeline row "Saved their page"
+    // and stamps the HomeownerPage open (F-13); Five Before 9 shows it as "Review
+    // activity". Not a request and not a marketing consent. Lead-routed, so NOT SYSTEM.
+    // BEHAVIORAL / weight 5 / MEDIUM / goal-shifting, as home-scout.homeowner_loan_corrected:
+    // a homeowner's own act on their Home Insight page that Rello records on the lead.
+    // Weight 5 is the least that makes BEHAVIORAL narrative-material (the timeline row
+    // rebuilds the Lead Story); MEDIUM, not HIGH: a save is not a request, and the
+    // spec alerts on requests and bookings, not saves. Exact key, no family. Strict
+    // payload `homeScoutFarmPageSavedDataSchema`.
+    "home-scout.farm_page_saved": {
+      type: "home-scout.farm_page_saved",
+      weight: 5,
+      category: "BEHAVIORAL",
+      priority: "MEDIUM",
+      goalShiftSemantics: true,
+      lifecycle: "active",
+    },
     "home-scout.form_submitted": {
       type: "home-scout.form_submitted",
       weight: 3,

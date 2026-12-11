@@ -404,3 +404,74 @@ export const homeScoutHomeownerNetSheetViewedDataSchema = z
 export type HomeScoutHomeownerNetSheetViewedData = z.infer<
   typeof homeScoutHomeownerNetSheetViewedDataSchema
 >;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Farms F-P1 (v0.48.0): the farm homeowner page (FARMS-SPEC-261211 §4.2, F-12,
+// F-13). Home Scout's public page `/{agentSlug}/h/{token}` for one home of an
+// agent's farm, opened from the mailer's QR code.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// `home-scout.farm_page_opened` — a scan opened the page. ANONYMOUS: the token and
+// the time, nothing that names the person, and no lead on the envelope (leadless).
+//   openedAt   ISO-8601 UTC instant Home Scout served the page
+//   pageToken  the page's token (FarmHome.pageToken, the `{token}` in the URL);
+//              Rello finds the FarmHome by it, in the ApiKey's tenant
+// `.strict()`: a lead, tenant, contact, owner name, farm or parcel id is refused,
+// so a scan can never be turned into an identity claim on the wire.
+export const HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE = "home-scout.farm_page_opened" as const;
+
+export const homeScoutFarmPageOpenedDataSchema = z
+  .object({
+    openedAt: z.string().datetime(),
+    pageToken: z.string().min(1),
+  })
+  .strict();
+
+export type HomeScoutFarmPageOpenedData = z.infer<typeof homeScoutFarmPageOpenedDataSchema>;
+
+// `home-scout.farm_page_saved` — the homeowner confirmed "Save my home page".
+// The envelope carries the farm lead (Rello takes the tenant from the ApiKey).
+//   savedAt    ISO-8601 UTC instant the save was confirmed
+//   agentSlug  the agent site the page is on
+//   farmId     the Rello Farm the home belongs to
+// `.strict()`: no tenant or lead id rides the payload, and no contact (the save
+// is not a marketing consent; the email reaches the lead by F-12's own path).
+export const HOME_SCOUT_FARM_PAGE_SAVED_SIGNAL_TYPE = "home-scout.farm_page_saved" as const;
+
+export const homeScoutFarmPageSavedDataSchema = z
+  .object({
+    savedAt: z.string().datetime(),
+    agentSlug: z.string().min(1),
+    farmId: z.string().min(1),
+  })
+  .strict();
+
+export type HomeScoutFarmPageSavedData = z.infer<typeof homeScoutFarmPageSavedDataSchema>;
+
+// `signal.tool.book-a-call.requested` with `source: "homeowner-hub"` — the
+// homeowner-hub booking request (Home Insight HI-59; Home Scout
+// src/lib/homeowner-hub/booking-request.ts `buildHubBookingSignal`; Rello
+// src/lib/signals/handlers/hub-booking-host.ts). Not a new registry key: the type
+// resolves through the `signal.tool.` family. This is its first payload schema,
+// written to today's wire exactly, plus the optional `farmId` a booking from a
+// farm page carries (FARMS-SPEC F-13: "the request/booking ... now carrying farmId").
+//   source           "homeowner-hub" (a booking without it is not a hub booking;
+//                    this schema is only for one that has it)
+//   hostAgentId      the chosen person's Rello Agent.id (required: HI-59)
+//   agentId          the page agent (attribution)
+//   meetingTypeSlug  OPTIONAL: the host's meeting type the button stood for
+//   farmId           OPTIONAL: the Rello Farm, when the page was a farm page
+// `.strict()`: no tenant or lead id in the payload.
+export const HOME_SCOUT_HUB_BOOKING_REQUEST_SIGNAL_TYPE = "signal.tool.book-a-call.requested" as const;
+
+export const homeScoutHubBookingRequestDataSchema = z
+  .object({
+    source: z.literal("homeowner-hub"),
+    hostAgentId: z.string().min(1),
+    agentId: z.string().min(1),
+    meetingTypeSlug: z.string().min(1).optional(),
+    farmId: z.string().min(1).optional(),
+  })
+  .strict();
+
+export type HomeScoutHubBookingRequestData = z.infer<typeof homeScoutHubBookingRequestDataSchema>;
