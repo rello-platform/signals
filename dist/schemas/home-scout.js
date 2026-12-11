@@ -228,12 +228,16 @@ var homeScoutFarmPageSavedDataSchema = z.object({
   farmId: z.string().min(1)
 }).strict();
 var HOME_SCOUT_HUB_BOOKING_REQUEST_SIGNAL_TYPE = "signal.tool.book-a-call.requested";
+var HUB_BOOKING_PHONE_PATTERN = /^\d{10}$/;
+var HUB_BOOKING_PREFERRED_TIME_MAX = 200;
 var homeScoutHubBookingRequestDataSchema = z.object({
   source: z.literal("homeowner-hub"),
   hostAgentId: z.string().min(1),
   agentId: z.string().min(1),
   meetingTypeSlug: z.string().min(1).optional(),
-  farmId: z.string().min(1).optional()
+  farmId: z.string().min(1).optional(),
+  phone: z.string().regex(HUB_BOOKING_PHONE_PATTERN, "phone must be exactly 10 digits").optional(),
+  preferredTime: z.string().min(1).max(HUB_BOOKING_PREFERRED_TIME_MAX).refine((v) => v.trim() === v, "preferredTime must not start or end with whitespace").optional()
 }).strict();
 export {
   HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE,

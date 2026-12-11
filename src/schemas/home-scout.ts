@@ -461,8 +461,22 @@ export type HomeScoutFarmPageSavedData = z.infer<typeof homeScoutFarmPageSavedDa
 //   agentId          the page agent (attribution)
 //   meetingTypeSlug  OPTIONAL: the host's meeting type the button stood for
 //   farmId           OPTIONAL: the Rello Farm, when the page was a farm page
+//   phone            OPTIONAL (v0.49.0, Farms F-12): the number the homeowner
+//                    typed on the farm card, exactly 10 digits as Home Scout
+//                    normalizes it (HS `tenDigitPhone`); no punctuation, no +1
+//   preferredTime    OPTIONAL (v0.49.0, Farms F-12): the card's preferred time,
+//                    a non-empty string without leading or trailing whitespace,
+//                    at most 200 characters (FARM-PAGE-CONTRACT-261211 sets no
+//                    rule; 200 is its text bound elsewhere). HS sends one of
+//                    "Weekday mornings" | "Weekday evenings" | "Weekends".
+// Rello's booking handler reads phone and preferredTime in F-13.
 // `.strict()`: no tenant or lead id in the payload.
 export const HOME_SCOUT_HUB_BOOKING_REQUEST_SIGNAL_TYPE = "signal.tool.book-a-call.requested" as const;
+
+/** Exactly 10 ASCII digits (no `u` flag: `\d` is [0-9] only). */
+const HUB_BOOKING_PHONE_PATTERN = /^\d{10}$/;
+/** FARM-PAGE-CONTRACT-261211's text bound ("Text is ≤ 200 characters"); the contract sets none for this field. */
+const HUB_BOOKING_PREFERRED_TIME_MAX = 200;
 
 export const homeScoutHubBookingRequestDataSchema = z
   .object({
@@ -471,6 +485,13 @@ export const homeScoutHubBookingRequestDataSchema = z
     agentId: z.string().min(1),
     meetingTypeSlug: z.string().min(1).optional(),
     farmId: z.string().min(1).optional(),
+    phone: z.string().regex(HUB_BOOKING_PHONE_PATTERN, "phone must be exactly 10 digits").optional(),
+    preferredTime: z
+      .string()
+      .min(1)
+      .max(HUB_BOOKING_PREFERRED_TIME_MAX)
+      .refine((v) => v.trim() === v, "preferredTime must not start or end with whitespace")
+      .optional(),
   })
   .strict();
 

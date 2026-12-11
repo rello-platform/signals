@@ -2,6 +2,18 @@
 
 Release notes before v0.41.0 live in the commit messages of each version's PR (`git log --oneline`); this file starts at the version below.
 
+## v0.49.0
+
+Farms F-12 (Platform KA prompt 3387; FARM-PAGE-CONTRACT-261211.md "The request card"; FARMS-SPEC-261211 KA 645 rulings on F-12, item 2). Two optional fields on the homeowner-hub booking request. Not tagged: the Platform KA reviews before the tag.
+
+- Why: the farm page's "Ask Jordan about financing" card asks for a phone (required on the card) and a preferred time, but `homeScoutHubBookingRequestDataSchema` is strict, so Home Scout could not send them and the loan officer never saw the number. Rello's booking handler reads them in F-13.
+- `homeScoutHubBookingRequestDataSchema` gains:
+  - `phone` (optional): exactly 10 ASCII digits, as Home Scout normalizes it (`tenDigitPhone`). No punctuation, spaces, `+1` or 11 digits.
+  - `preferredTime` (optional): a non-empty string with no leading or trailing whitespace, at most 200 characters. The contract sets no rule for this field; 200 is its text bound elsewhere. Home Scout sends one of its card's three choices.
+- Still `.strict()` for every other key. A payload without the two fields parses exactly as in v0.48.0.
+- Counts unchanged: no new signal key. Exact 390, active and keyset 382, families 26.
+- Consumers today: none (0). Home Scout sends the fields after it re-pins to this tag (F-12); Rello reads them in F-13.
+
 ## v0.48.0
 
 Farms F-P1 (Platform KA prompt 3342; spec RELLO-HOME-INSIGHT FARMS-SPEC-261211 §4.2 signals row, §5 item 16, §6 F-P1). The farm homeowner page's two signals, and `farmId` on the homeowner-hub booking request. Not tagged: the Platform KA reviews before the tag.
