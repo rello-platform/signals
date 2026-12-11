@@ -4502,12 +4502,16 @@ var homeScoutFarmPageSavedDataSchema = z3.object({
   farmId: z3.string().min(1)
 }).strict();
 var HOME_SCOUT_HUB_BOOKING_REQUEST_SIGNAL_TYPE = "signal.tool.book-a-call.requested";
+var HUB_BOOKING_PHONE_PATTERN = /^\d{10}$/;
+var HUB_BOOKING_PREFERRED_TIME_MAX = 200;
 var homeScoutHubBookingRequestDataSchema = z3.object({
   source: z3.literal("homeowner-hub"),
   hostAgentId: z3.string().min(1),
   agentId: z3.string().min(1),
   meetingTypeSlug: z3.string().min(1).optional(),
-  farmId: z3.string().min(1).optional()
+  farmId: z3.string().min(1).optional(),
+  phone: z3.string().regex(HUB_BOOKING_PHONE_PATTERN, "phone must be exactly 10 digits").optional(),
+  preferredTime: z3.string().min(1).max(HUB_BOOKING_PREFERRED_TIME_MAX).refine((v) => v.trim() === v, "preferredTime must not start or end with whitespace").optional()
 }).strict();
 
 // src/schemas/harvest-home.ts

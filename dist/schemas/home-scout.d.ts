@@ -362,6 +362,8 @@ declare const homeScoutHubBookingRequestDataSchema: z.ZodObject<{
     agentId: z.ZodString;
     meetingTypeSlug: z.ZodOptional<z.ZodString>;
     farmId: z.ZodOptional<z.ZodString>;
+    phone: z.ZodOptional<z.ZodString>;
+    preferredTime: z.ZodOptional<z.ZodString>;
 }, z.core.$strict>;
 type HomeScoutHubBookingRequestData = z.infer<typeof homeScoutHubBookingRequestDataSchema>;
 
