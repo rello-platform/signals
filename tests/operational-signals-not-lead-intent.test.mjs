@@ -93,6 +93,21 @@ describe("operational signals are not lead-intent", () => {
     }
   });
 
+  it("the leadless Home Scout touches resolve to their own exact SYSTEM entries", () => {
+    // Anonymous or unconfirmed acts on a public page: no lead did them, so none may
+    // be scored for them. Their names are not operational-shaped, so the guard above
+    // cannot see them; they are named here. v0.48.0: farm_page_opened. v0.50.0
+    // (RE-P2): mail_invitation_opened, homeowner_signup_requested.
+    for (const type of [
+      "home-scout.farm_page_opened",
+      "home-scout.mail_invitation_opened",
+      "home-scout.homeowner_signup_requested",
+    ]) {
+      assert.equal(normalizeSignalType(type), type);
+      assert.equal(EXACT_REGISTRY[type]?.category, "SYSTEM", type);
+    }
+  });
+
   it("the underscore emit form still folds to the hyphen entry", () => {
     // Harvest Home emits `harvest_home.gateway_injection_failed`; the registry
     // holds the hyphen form. If this fold ever breaks, the signal stops

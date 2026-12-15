@@ -924,6 +924,35 @@ var EXACT_REGISTRY = {
     goalShiftSemantics: true,
     lifecycle: "active"
   },
+  // ── HOME INSIGHT FOR REAL ESTATE AGENTS, RE-P2 (v0.50.0) ──
+  // RE-AGENTS-SPEC-261213 revision 14, RE-P2. Both are LEADLESS (envelope leadId "")
+  // and copy `home-scout.farm_page_opened` above on every axis, for its reasons: SYSTEM,
+  // weight 1, no priority, goalShiftSemantics false, active, no `tier`. SYSTEM keeps them
+  // on Rello's lead-less audit path, out of readinessTrend and buying_surge, and never
+  // narrative-material. Rello's handlers are RE-30; Home Scout sends them in RE-27b.
+  //
+  // `mail_invitation_opened`: a scan of the QR code on a mailed piece opened its
+  // invitation page. ANONYMOUS: it names the piece and its campaign, never who scanned.
+  // Strict payload `homeScoutMailInvitationOpenedDataSchema`.
+  "home-scout.mail_invitation_opened": {
+    type: "home-scout.mail_invitation_opened",
+    weight: 1,
+    category: "SYSTEM",
+    goalShiftSemantics: false,
+    lifecycle: "active"
+  },
+  // `homeowner_signup_requested`: someone asked for a sign-in link on an agent's public
+  // start page. Nothing is confirmed and anyone can type any address, so it is no lead's
+  // act and has no lead (Platform KA ruling, prompt 4395). The confirmed person reaches
+  // Rello by the intake the link's confirm step runs, not by this signal.
+  // Strict payload `homeScoutHomeownerSignupRequestedDataSchema`.
+  "home-scout.homeowner_signup_requested": {
+    type: "home-scout.homeowner_signup_requested",
+    weight: 1,
+    category: "SYSTEM",
+    goalShiftSemantics: false,
+    lifecycle: "active"
+  },
   "home-scout.form_submitted": {
     type: "home-scout.form_submitted",
     weight: 3,
@@ -4488,7 +4517,8 @@ var homeScoutHomeownerNetSheetViewedDataSchema = z3.object({
   interactionId: z3.string().min(1),
   toolSource: z3.string().min(1),
   estimatedSalePrice: z3.number().optional(),
-  netProceeds: z3.number().optional()
+  netProceeds: z3.number().optional(),
+  balanceState: z3.enum(["entered", "not_entered", "cleared"]).optional()
 }).strict();
 var HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE = "home-scout.farm_page_opened";
 var homeScoutFarmPageOpenedDataSchema = z3.object({
@@ -4511,7 +4541,20 @@ var homeScoutHubBookingRequestDataSchema = z3.object({
   meetingTypeSlug: z3.string().min(1).optional(),
   farmId: z3.string().min(1).optional(),
   phone: z3.string().regex(HUB_BOOKING_PHONE_PATTERN, "phone must be exactly 10 digits").optional(),
-  preferredTime: z3.string().min(1).max(HUB_BOOKING_PREFERRED_TIME_MAX).refine((v) => v.trim() === v, "preferredTime must not start or end with whitespace").optional()
+  preferredTime: z3.string().min(1).max(HUB_BOOKING_PREFERRED_TIME_MAX).refine((v) => v.trim() === v, "preferredTime must not start or end with whitespace").optional(),
+  pieceId: z3.string().min(1).optional()
+}).strict();
+var HOME_SCOUT_MAIL_INVITATION_OPENED_SIGNAL_TYPE = "home-scout.mail_invitation_opened";
+var homeScoutMailInvitationOpenedDataSchema = z3.object({
+  openedAt: z3.string().datetime(),
+  pieceId: z3.string().min(1),
+  campaignId: z3.string().min(1).optional()
+}).strict();
+var HOME_SCOUT_HOMEOWNER_SIGNUP_REQUESTED_SIGNAL_TYPE = "home-scout.homeowner_signup_requested";
+var homeScoutHomeownerSignupRequestedDataSchema = z3.object({
+  requestedAt: z3.string().datetime(),
+  agentSlug: z3.string().min(1),
+  campaignId: z3.string().min(1).optional()
 }).strict();
 
 // src/schemas/harvest-home.ts
@@ -4814,9 +4857,11 @@ export {
   HOME_SCOUT_HOMEOWNER_LOAN_CORRECTED_SIGNAL_TYPE,
   HOME_SCOUT_HOMEOWNER_LOAN_CORRECTION_FIELDS,
   HOME_SCOUT_HOMEOWNER_NET_SHEET_VIEWED_SIGNAL_TYPE,
+  HOME_SCOUT_HOMEOWNER_SIGNUP_REQUESTED_SIGNAL_TYPE,
   HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_SIGNAL_TYPE,
   HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM,
   HOME_SCOUT_HUB_BOOKING_REQUEST_SIGNAL_TYPE,
+  HOME_SCOUT_MAIL_INVITATION_OPENED_SIGNAL_TYPE,
   HOME_SCOUT_REALTOR_INTAKE_ERRORS,
   HOME_SCOUT_REALTOR_INTAKE_FORBIDDEN_FIELDS,
   HOME_SCOUT_REALTOR_INTAKE_INTENTS,
@@ -4861,8 +4906,10 @@ export {
   homeScoutFarmPageSavedDataSchema,
   homeScoutHomeownerLoanCorrectedDataSchema,
   homeScoutHomeownerNetSheetViewedDataSchema,
+  homeScoutHomeownerSignupRequestedDataSchema,
   homeScoutHomeownerStreamUnsubscribedDataSchema,
   homeScoutHubBookingRequestDataSchema,
+  homeScoutMailInvitationOpenedDataSchema,
   homeScoutRealtorProspectIntakeReceivedDataSchema,
   homeScoutRealtorScenarioFactsSchema,
   homeScoutRealtorScenarioRequestSchema,

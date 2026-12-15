@@ -861,6 +861,35 @@ export const EXACT_REGISTRY: Record<ExactCanonicalSignalType, SignalTypeEntry> =
       goalShiftSemantics: true,
       lifecycle: "active",
     },
+    // ── HOME INSIGHT FOR REAL ESTATE AGENTS, RE-P2 (v0.50.0) ──
+    // RE-AGENTS-SPEC-261213 revision 14, RE-P2. Both are LEADLESS (envelope leadId "")
+    // and copy `home-scout.farm_page_opened` above on every axis, for its reasons: SYSTEM,
+    // weight 1, no priority, goalShiftSemantics false, active, no `tier`. SYSTEM keeps them
+    // on Rello's lead-less audit path, out of readinessTrend and buying_surge, and never
+    // narrative-material. Rello's handlers are RE-30; Home Scout sends them in RE-27b.
+    //
+    // `mail_invitation_opened`: a scan of the QR code on a mailed piece opened its
+    // invitation page. ANONYMOUS: it names the piece and its campaign, never who scanned.
+    // Strict payload `homeScoutMailInvitationOpenedDataSchema`.
+    "home-scout.mail_invitation_opened": {
+      type: "home-scout.mail_invitation_opened",
+      weight: 1,
+      category: "SYSTEM",
+      goalShiftSemantics: false,
+      lifecycle: "active",
+    },
+    // `homeowner_signup_requested`: someone asked for a sign-in link on an agent's public
+    // start page. Nothing is confirmed and anyone can type any address, so it is no lead's
+    // act and has no lead (Platform KA ruling, prompt 4395). The confirmed person reaches
+    // Rello by the intake the link's confirm step runs, not by this signal.
+    // Strict payload `homeScoutHomeownerSignupRequestedDataSchema`.
+    "home-scout.homeowner_signup_requested": {
+      type: "home-scout.homeowner_signup_requested",
+      weight: 1,
+      category: "SYSTEM",
+      goalShiftSemantics: false,
+      lifecycle: "active",
+    },
     "home-scout.form_submitted": {
       type: "home-scout.form_submitted",
       weight: 3,

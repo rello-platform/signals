@@ -243,10 +243,11 @@ describe("signal.tool.book-a-call.requested (homeowner-hub) · strict payload, o
 });
 
 describe("the registry grew by exactly the two farm keys", () => {
-  it("388 → 390 exact, 380 → 382 active, families unchanged at 26", () => {
-    assert.equal(Object.keys(EXACT_REGISTRY).length, 390);
-    assert.equal(listActiveSignalTypes().length, 382);
+  it("388 → 390 exact, 380 → 382 active, families unchanged at 26; v0.50.0 then 392 / 384", () => {
+    // v0.50.0 (RE-P2, +2 exact): home-scout.mail_invitation_opened + .homeowner_signup_requested, so 390 → 392, 382 → 384.
+    assert.equal(Object.keys(EXACT_REGISTRY).length, 392);
+    assert.equal(listActiveSignalTypes().length, 384);
     assert.equal(Object.keys(FAMILY_REGISTRY).length, 26);
-    assert.equal(keyset().exactKeys.length, 382);
+    assert.equal(keyset().exactKeys.length, 384);
   });
 });

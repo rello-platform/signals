@@ -340,6 +340,11 @@ declare const homeScoutHomeownerNetSheetViewedDataSchema: z.ZodObject<{
     toolSource: z.ZodString;
     estimatedSalePrice: z.ZodOptional<z.ZodNumber>;
     netProceeds: z.ZodOptional<z.ZodNumber>;
+    balanceState: z.ZodOptional<z.ZodEnum<{
+        entered: "entered";
+        not_entered: "not_entered";
+        cleared: "cleared";
+    }>>;
 }, z.core.$strict>;
 type HomeScoutHomeownerNetSheetViewedData = z.infer<typeof homeScoutHomeownerNetSheetViewedDataSchema>;
 declare const HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE: "home-scout.farm_page_opened";
@@ -364,7 +369,22 @@ declare const homeScoutHubBookingRequestDataSchema: z.ZodObject<{
     farmId: z.ZodOptional<z.ZodString>;
     phone: z.ZodOptional<z.ZodString>;
     preferredTime: z.ZodOptional<z.ZodString>;
+    pieceId: z.ZodOptional<z.ZodString>;
 }, z.core.$strict>;
 type HomeScoutHubBookingRequestData = z.infer<typeof homeScoutHubBookingRequestDataSchema>;
+declare const HOME_SCOUT_MAIL_INVITATION_OPENED_SIGNAL_TYPE: "home-scout.mail_invitation_opened";
+declare const homeScoutMailInvitationOpenedDataSchema: z.ZodObject<{
+    openedAt: z.ZodString;
+    pieceId: z.ZodString;
+    campaignId: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+type HomeScoutMailInvitationOpenedData = z.infer<typeof homeScoutMailInvitationOpenedDataSchema>;
+declare const HOME_SCOUT_HOMEOWNER_SIGNUP_REQUESTED_SIGNAL_TYPE: "home-scout.homeowner_signup_requested";
+declare const homeScoutHomeownerSignupRequestedDataSchema: z.ZodObject<{
+    requestedAt: z.ZodString;
+    agentSlug: z.ZodString;
+    campaignId: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+type HomeScoutHomeownerSignupRequestedData = z.infer<typeof homeScoutHomeownerSignupRequestedDataSchema>;
 
-export { HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE, HOME_SCOUT_FARM_PAGE_SAVED_SIGNAL_TYPE, HOME_SCOUT_HOMEOWNER_LOAN_CORRECTED_SIGNAL_TYPE, HOME_SCOUT_HOMEOWNER_LOAN_CORRECTION_FIELDS, HOME_SCOUT_HOMEOWNER_NET_SHEET_VIEWED_SIGNAL_TYPE, HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_SIGNAL_TYPE, HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM, HOME_SCOUT_HUB_BOOKING_REQUEST_SIGNAL_TYPE, HOME_SCOUT_REALTOR_INTAKE_ERRORS, HOME_SCOUT_REALTOR_INTAKE_FORBIDDEN_FIELDS, HOME_SCOUT_REALTOR_INTAKE_INTENTS, HOME_SCOUT_REALTOR_PROSPECT_INTAKE_SIGNAL_TYPE, HOME_SCOUT_REALTOR_WORK_FOCUSES, type HomeScoutFarmPageOpenedData, type HomeScoutFarmPageSavedData, type HomeScoutHomeownerLoanCorrectedData, type HomeScoutHomeownerLoanCorrectionField, type HomeScoutHomeownerNetSheetViewedData, type HomeScoutHomeownerStreamUnsubscribedData, type HomeScoutHubBookingRequestData, type HomeScoutRealtorIntakeError, type HomeScoutRealtorIntakeIntent, type HomeScoutRealtorProspectIntakeReceivedData, type HomeScoutRealtorScenarioFacts, type HomeScoutRealtorScenarioRequest, type HomeScoutRealtorUpdatesSignup, type HomeScoutRealtorWorkFocus, type HsLeadMagnetSubmittedData, type HsPfpIntakeDeadData, type HsTourStopRatedData, homeScoutFarmPageOpenedDataSchema, homeScoutFarmPageSavedDataSchema, homeScoutHomeownerLoanCorrectedDataSchema, homeScoutHomeownerNetSheetViewedDataSchema, homeScoutHomeownerStreamUnsubscribedDataSchema, homeScoutHubBookingRequestDataSchema, homeScoutRealtorProspectIntakeReceivedDataSchema, homeScoutRealtorScenarioFactsSchema, homeScoutRealtorScenarioRequestSchema, homeScoutRealtorUpdatesSignupSchema, hsLeadMagnetSubmittedDataSchema, hsPfpIntakeDeadDataSchema, hsTourStopRatedDataSchema };
+export { HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE, HOME_SCOUT_FARM_PAGE_SAVED_SIGNAL_TYPE, HOME_SCOUT_HOMEOWNER_LOAN_CORRECTED_SIGNAL_TYPE, HOME_SCOUT_HOMEOWNER_LOAN_CORRECTION_FIELDS, HOME_SCOUT_HOMEOWNER_NET_SHEET_VIEWED_SIGNAL_TYPE, HOME_SCOUT_HOMEOWNER_SIGNUP_REQUESTED_SIGNAL_TYPE, HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_SIGNAL_TYPE, HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM, HOME_SCOUT_HUB_BOOKING_REQUEST_SIGNAL_TYPE, HOME_SCOUT_MAIL_INVITATION_OPENED_SIGNAL_TYPE, HOME_SCOUT_REALTOR_INTAKE_ERRORS, HOME_SCOUT_REALTOR_INTAKE_FORBIDDEN_FIELDS, HOME_SCOUT_REALTOR_INTAKE_INTENTS, HOME_SCOUT_REALTOR_PROSPECT_INTAKE_SIGNAL_TYPE, HOME_SCOUT_REALTOR_WORK_FOCUSES, type HomeScoutFarmPageOpenedData, type HomeScoutFarmPageSavedData, type HomeScoutHomeownerLoanCorrectedData, type HomeScoutHomeownerLoanCorrectionField, type HomeScoutHomeownerNetSheetViewedData, type HomeScoutHomeownerSignupRequestedData, type HomeScoutHomeownerStreamUnsubscribedData, type HomeScoutHubBookingRequestData, type HomeScoutMailInvitationOpenedData, type HomeScoutRealtorIntakeError, type HomeScoutRealtorIntakeIntent, type HomeScoutRealtorProspectIntakeReceivedData, type HomeScoutRealtorScenarioFacts, type HomeScoutRealtorScenarioRequest, type HomeScoutRealtorUpdatesSignup, type HomeScoutRealtorWorkFocus, type HsLeadMagnetSubmittedData, type HsPfpIntakeDeadData, type HsTourStopRatedData, homeScoutFarmPageOpenedDataSchema, homeScoutFarmPageSavedDataSchema, homeScoutHomeownerLoanCorrectedDataSchema, homeScoutHomeownerNetSheetViewedDataSchema, homeScoutHomeownerSignupRequestedDataSchema, homeScoutHomeownerStreamUnsubscribedDataSchema, homeScoutHubBookingRequestDataSchema, homeScoutMailInvitationOpenedDataSchema, homeScoutRealtorProspectIntakeReceivedDataSchema, homeScoutRealtorScenarioFactsSchema, homeScoutRealtorScenarioRequestSchema, homeScoutRealtorUpdatesSignupSchema, hsLeadMagnetSubmittedDataSchema, hsPfpIntakeDeadDataSchema, hsTourStopRatedDataSchema };
