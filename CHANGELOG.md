@@ -2,6 +2,23 @@
 
 Release notes before v0.41.0 live in the commit messages of each version's PR (`git log --oneline`); this file starts at the version below.
 
+## v0.50.0
+
+Home Insight for real estate agents, RE-P2 (Platform KA prompt 4395; spec RELLO-HOME-INSIGHT RE-AGENTS-SPEC-261213 revision 14, RE-P2 and the contract table's Signals row). Two new Home Scout signals, an optional mail piece on the homeowner-hub booking request, and an optional balance state on the net-sheet look. Not tagged: the Platform KA tags after the audit.
+
+- Why: Home Scout's mailed invitation and public start page (RE-27b) send the two new types, and Rello throws `UnregisteredSignalTypeError` for a type no registry entry names. Rello's handlers (RE-30) go live first.
+- Registers `home-scout.mail_invitation_opened` (exact, active; `SYSTEM`, weight 1, no priority, `goalShiftSemantics: false`). A scan of the QR code on a mailed piece: anonymous, leadless (envelope leadId ""). Every axis as `home-scout.farm_page_opened`, the same act on a farm page.
+- Registers `home-scout.homeowner_signup_requested` (exact, active; the same axes). Someone asked for a sign-in link on an agent's public start page: nothing is confirmed and anyone can type any address, so it is leadless and `SYSTEM` too (Platform KA ruling).
+- New strict payload schemas in `src/schemas/home-scout.ts`:
+  - `homeScoutMailInvitationOpenedDataSchema`: `{ openedAt, pieceId, campaignId? }`. Nothing that names the person: a lead, tenant, contact, address or invitation token is refused.
+  - `homeScoutHomeownerSignupRequestedDataSchema`: `{ requestedAt, agentSlug, campaignId? }`. No email, address or nonce, no tenant or lead.
+- `homeScoutHubBookingRequestDataSchema` gains `pieceId` (optional, non-empty): the mailed piece the homeowner's session was saved through, so the request attributes to its campaign. It is the only request a signed-in homeowner's page sends that has a payload schema here; the farm page's "Ask" card sends this same type. The CMA and contact-form types (`signal.tool.request-cma.requested`, `signal.tool.contact-form.submitted`) and `home-scout.cta_clicked.*` have none, and none is added.
+- `homeScoutHomeownerNetSheetViewedDataSchema` gains `balanceState` (optional, `"entered" | "not_entered" | "cleared"`), the loan balance's state as Home Scout's RE-10 computes it.
+- Every v0.49.0 payload still parses, both schemas stay `.strict()` for every other key, and no key is renamed or removed.
+- Exports: `HOME_SCOUT_MAIL_INVITATION_OPENED_SIGNAL_TYPE`, `HOME_SCOUT_HOMEOWNER_SIGNUP_REQUESTED_SIGNAL_TYPE`, the two schemas and their `HomeScout…Data` types.
+- Counts: exact registry 390 → 392, active keys and `dist/signal-registry-keyset.json` exactKeys 382 → 384, family prefixes unchanged at 26.
+- Consumers today: none (0). Rello re-pins in RE-30: its `check:signal-handlers` classifies both new keys `LEADLESS-AUDIT` (SYSTEM), so the bump needs no baseline entry. Home Scout re-pins in RE-27b.
+
 ## v0.49.0
 
 Farms F-12 (Platform KA prompt 3387; FARM-PAGE-CONTRACT-261211.md "The request card"; FARMS-SPEC-261211 KA 645 rulings on F-12, item 2). Two optional fields on the homeowner-hub booking request. Not tagged: the Platform KA reviews before the tag.

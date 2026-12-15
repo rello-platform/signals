@@ -379,7 +379,21 @@ export type HomeScoutHomeownerStreamUnsubscribedData = z.infer<
 //                       any other value is the public tool page's source
 //   estimatedSalePrice  OPTIONAL: the sale price the result was computed on
 //   netProceeds         OPTIONAL: what they'd walk away with; may be negative
+//   balanceState        OPTIONAL (v0.50.0, RE-P2): the loan balance's own state
+//                       behind the figures, as RE-10 computes it (below)
 // A figure Home Scout does not have is left OUT, never sent as 0 or null.
+//
+// balanceState, quoted from RE-10 (Home Scout PR #644 at 7480ecf3,
+// src/components/tools/net-sheet/types.ts:5-8, `BalanceState`): "the loan balance's
+// own state on every page. `not_entered` (never typed, no seed) and `cleared` (typed,
+// then emptied) carry NO balance — never $0; a typed 0 is `entered` (paid off)."
+// `NetSheetCalculator.tsx` `nextBalanceState` computes it; a balance seeded into the
+// field is `entered` too.
+//   "entered"      a balance stands behind the figures (typed or seeded; 0 = paid off)
+//   "not_entered"  no balance was ever in the field
+//   "cleared"      a balance stood in the field and was emptied
+// At that commit Home Scout records a calculation, and so sends this signal, only when
+// the balance is `entered`. Absent = the sender did not say, never read as a state.
 //
 // `.strict()`: an unknown key is refused; in particular neither `tenantId` nor
 // `leadId` rides the payload (Rello takes the tenant from the ApiKey and the
@@ -398,6 +412,7 @@ export const homeScoutHomeownerNetSheetViewedDataSchema = z
     toolSource: z.string().min(1),
     estimatedSalePrice: z.number().optional(),
     netProceeds: z.number().optional(),
+    balanceState: z.enum(["entered", "not_entered", "cleared"]).optional(),
   })
   .strict();
 
@@ -469,7 +484,11 @@ export type HomeScoutFarmPageSavedData = z.infer<typeof homeScoutFarmPageSavedDa
 //                    at most 200 characters (FARM-PAGE-CONTRACT-261211 sets no
 //                    rule; 200 is its text bound elsewhere). HS sends one of
 //                    "Weekday mornings" | "Weekday evenings" | "Weekends".
-// Rello's booking handler reads phone and preferredTime in F-13.
+//   pieceId          OPTIONAL (v0.50.0, RE-P2): the Rello MailPiece, when the
+//                    homeowner's session was saved through a mailed piece, so the
+//                    request attributes to that piece's campaign (H-1992, RE-30);
+//                    left out otherwise, never guessed
+// Rello's booking handler reads phone and preferredTime in F-13, pieceId in RE-30.
 // `.strict()`: no tenant or lead id in the payload.
 export const HOME_SCOUT_HUB_BOOKING_REQUEST_SIGNAL_TYPE = "signal.tool.book-a-call.requested" as const;
 
@@ -492,7 +511,59 @@ export const homeScoutHubBookingRequestDataSchema = z
       .max(HUB_BOOKING_PREFERRED_TIME_MAX)
       .refine((v) => v.trim() === v, "preferredTime must not start or end with whitespace")
       .optional(),
+    pieceId: z.string().min(1).optional(),
   })
   .strict();
 
 export type HomeScoutHubBookingRequestData = z.infer<typeof homeScoutHubBookingRequestDataSchema>;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Home Insight for real estate agents, RE-P2 (v0.50.0; RE-AGENTS-SPEC-261213
+// revision 14). Both signals are LEADLESS: the envelope carries no lead, and the
+// tenant is the ApiKey's. Rello's handlers are RE-30, Home Scout's sends RE-27b.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// `home-scout.mail_invitation_opened` — a scan of the QR code on a mailed piece
+// opened its invitation page. ANONYMOUS: the piece, never the person.
+//   openedAt    ISO-8601 UTC instant Home Scout served the page
+//   pieceId     the Rello MailPiece, as Rello's invitation read (RE-35) returned
+//               it; never taken from the URL alone
+//   campaignId  OPTIONAL: that piece's campaign, from the same read; a piece with
+//               no campaign leaves it out, never null
+// `.strict()`: a lead, tenant, contact, address, owner name or invitation token is
+// refused, so a scan can never be turned into an identity claim on the wire.
+export const HOME_SCOUT_MAIL_INVITATION_OPENED_SIGNAL_TYPE = "home-scout.mail_invitation_opened" as const;
+
+export const homeScoutMailInvitationOpenedDataSchema = z
+  .object({
+    openedAt: z.string().datetime(),
+    pieceId: z.string().min(1),
+    campaignId: z.string().min(1).optional(),
+  })
+  .strict();
+
+export type HomeScoutMailInvitationOpenedData = z.infer<typeof homeScoutMailInvitationOpenedDataSchema>;
+
+// `home-scout.homeowner_signup_requested` — someone asked for a sign-in link on an
+// agent's public start page (`/{agentSlug}/home/start`). A request, not a person:
+// nobody has opened the link yet.
+//   requestedAt  ISO-8601 UTC instant Home Scout took the request
+//   agentSlug    the agent site the page is on
+//   campaignId   OPTIONAL: the campaign the page's link carried; left out when it
+//                carried none, never null
+// `.strict()`: what was typed (email, address) and the link's nonce are refused, as
+// are a lead and a tenant.
+export const HOME_SCOUT_HOMEOWNER_SIGNUP_REQUESTED_SIGNAL_TYPE =
+  "home-scout.homeowner_signup_requested" as const;
+
+export const homeScoutHomeownerSignupRequestedDataSchema = z
+  .object({
+    requestedAt: z.string().datetime(),
+    agentSlug: z.string().min(1),
+    campaignId: z.string().min(1).optional(),
+  })
+  .strict();
+
+export type HomeScoutHomeownerSignupRequestedData = z.infer<
+  typeof homeScoutHomeownerSignupRequestedDataSchema
+>;

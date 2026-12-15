@@ -214,7 +214,8 @@ var homeScoutHomeownerNetSheetViewedDataSchema = z.object({
   interactionId: z.string().min(1),
   toolSource: z.string().min(1),
   estimatedSalePrice: z.number().optional(),
-  netProceeds: z.number().optional()
+  netProceeds: z.number().optional(),
+  balanceState: z.enum(["entered", "not_entered", "cleared"]).optional()
 }).strict();
 var HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE = "home-scout.farm_page_opened";
 var homeScoutFarmPageOpenedDataSchema = z.object({
@@ -237,7 +238,20 @@ var homeScoutHubBookingRequestDataSchema = z.object({
   meetingTypeSlug: z.string().min(1).optional(),
   farmId: z.string().min(1).optional(),
   phone: z.string().regex(HUB_BOOKING_PHONE_PATTERN, "phone must be exactly 10 digits").optional(),
-  preferredTime: z.string().min(1).max(HUB_BOOKING_PREFERRED_TIME_MAX).refine((v) => v.trim() === v, "preferredTime must not start or end with whitespace").optional()
+  preferredTime: z.string().min(1).max(HUB_BOOKING_PREFERRED_TIME_MAX).refine((v) => v.trim() === v, "preferredTime must not start or end with whitespace").optional(),
+  pieceId: z.string().min(1).optional()
+}).strict();
+var HOME_SCOUT_MAIL_INVITATION_OPENED_SIGNAL_TYPE = "home-scout.mail_invitation_opened";
+var homeScoutMailInvitationOpenedDataSchema = z.object({
+  openedAt: z.string().datetime(),
+  pieceId: z.string().min(1),
+  campaignId: z.string().min(1).optional()
+}).strict();
+var HOME_SCOUT_HOMEOWNER_SIGNUP_REQUESTED_SIGNAL_TYPE = "home-scout.homeowner_signup_requested";
+var homeScoutHomeownerSignupRequestedDataSchema = z.object({
+  requestedAt: z.string().datetime(),
+  agentSlug: z.string().min(1),
+  campaignId: z.string().min(1).optional()
 }).strict();
 export {
   HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE,
@@ -245,9 +259,11 @@ export {
   HOME_SCOUT_HOMEOWNER_LOAN_CORRECTED_SIGNAL_TYPE,
   HOME_SCOUT_HOMEOWNER_LOAN_CORRECTION_FIELDS,
   HOME_SCOUT_HOMEOWNER_NET_SHEET_VIEWED_SIGNAL_TYPE,
+  HOME_SCOUT_HOMEOWNER_SIGNUP_REQUESTED_SIGNAL_TYPE,
   HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_SIGNAL_TYPE,
   HOME_SCOUT_HOMEOWNER_STREAM_UNSUBSCRIBED_STREAM,
   HOME_SCOUT_HUB_BOOKING_REQUEST_SIGNAL_TYPE,
+  HOME_SCOUT_MAIL_INVITATION_OPENED_SIGNAL_TYPE,
   HOME_SCOUT_REALTOR_INTAKE_ERRORS,
   HOME_SCOUT_REALTOR_INTAKE_FORBIDDEN_FIELDS,
   HOME_SCOUT_REALTOR_INTAKE_INTENTS,
@@ -257,8 +273,10 @@ export {
   homeScoutFarmPageSavedDataSchema,
   homeScoutHomeownerLoanCorrectedDataSchema,
   homeScoutHomeownerNetSheetViewedDataSchema,
+  homeScoutHomeownerSignupRequestedDataSchema,
   homeScoutHomeownerStreamUnsubscribedDataSchema,
   homeScoutHubBookingRequestDataSchema,
+  homeScoutMailInvitationOpenedDataSchema,
   homeScoutRealtorProspectIntakeReceivedDataSchema,
   homeScoutRealtorScenarioFactsSchema,
   homeScoutRealtorScenarioRequestSchema,

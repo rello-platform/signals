@@ -79,8 +79,9 @@ describe("signal.tool.book-a-call.requested (homeowner-hub) · optional phone an
 
   it("is still not a registry key, and the counts did not move (no new signal type)", () => {
     assert.equal(EXACT_REGISTRY["signal.tool.book-a-call.requested"], undefined);
-    assert.equal(Object.keys(EXACT_REGISTRY).length, 390);
-    assert.equal(listActiveSignalTypes().length, 382);
+    // v0.50.0 (RE-P2, +2 exact): home-scout.mail_invitation_opened + .homeowner_signup_requested, so 390 → 392, 382 → 384 (the phone fields moved nothing).
+    assert.equal(Object.keys(EXACT_REGISTRY).length, 392);
+    assert.equal(listActiveSignalTypes().length, 384);
     assert.equal(Object.keys(FAMILY_REGISTRY).length, 26);
   });
 });
