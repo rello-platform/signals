@@ -137,7 +137,8 @@ describe("EXACT_REGISTRY — per-entry completeness", () => {
     // v0.47.0 (+1): home-scout.homeowner_net_sheet_viewed (active — Home Insight HI-76 net-sheet look), so 387→388.
     // v0.48.0 (+2): home-scout.farm_page_opened + home-scout.farm_page_saved (active — Farms F-P1), so 388→390.
     // v0.50.0 (+2): home-scout.mail_invitation_opened + home-scout.homeowner_signup_requested (active — Home Insight for agents, RE-P2), so 390→392.
-    assert.equal(Object.keys(EXACT_REGISTRY).length, 392);
+    // v0.51.0 (+1): pathfinder-pro.bankstatement_scenario_borrower_interest (active — Platform 6278), so 392→393.
+    assert.equal(Object.keys(EXACT_REGISTRY).length, 393);
   });
 
   it("every entry declares weight(1-10) + category + goalShiftSemantics + lifecycle, and key matches .type", () => {
@@ -1133,7 +1134,8 @@ describe("listActiveSignalTypes", () => {
     // v0.47.0 (+1): home-scout.homeowner_net_sheet_viewed (active), so 379→380.
     // v0.48.0 (+2): home-scout.farm_page_opened + home-scout.farm_page_saved (active), so 380→382.
     // v0.50.0 (+2): home-scout.mail_invitation_opened + home-scout.homeowner_signup_requested (active), so 382→384.
-    assert.equal(listActiveSignalTypes().length, 384);
+    // v0.51.0 (+1): pathfinder-pro.bankstatement_scenario_borrower_interest (active), so 384→385.
+    assert.equal(listActiveSignalTypes().length, 385);
   });
 });
 
@@ -1175,7 +1177,7 @@ describe("dist/signal-registry-keyset.json — full emitted keyspace", () => {
     ),
   );
 
-  it("exactKeys count == active exact registry entries (384)", () => {
+  it("exactKeys count == active exact registry entries (385)", () => {
     // v0.21.0 (+2): pathfinder-pro.quick_estimate_completed +
     // pathfinder-pro.prequal_verdict_received (both active), so 358→360.
     // v0.22.0 (+1): pathfinder-pro.hecm_lead_saved (active), so 360→361.
@@ -1199,7 +1201,7 @@ describe("dist/signal-registry-keyset.json — full emitted keyspace", () => {
     // v0.47.0 (+1): home-scout.homeowner_net_sheet_viewed (active), so 379→380.
     // v0.48.0 (+2): home-scout.farm_page_opened + home-scout.farm_page_saved (active), so 380→382.
     // v0.50.0 (+2): home-scout.mail_invitation_opened + home-scout.homeowner_signup_requested (active), so 382→384.
-    assert.equal(keyset.exactKeys.length, 384);
+    assert.equal(keyset.exactKeys.length, 385);
     assert.equal(keyset.exactKeys.length, listActiveSignalTypes().length);
   });
 

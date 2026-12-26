@@ -67,8 +67,8 @@ describe("tracking.hot.* — registry (v0.42.0 proposed)", () => {
     // v0.47.0 (Home Insight HI-76, +1 exact): home-scout.homeowner_net_sheet_viewed, so 387 → 388, 379 → 380, families stay 26.
     // v0.48.0 (Farms F-P1, +2 exact): home-scout.farm_page_opened + .farm_page_saved, so 388 → 390, 380 → 382, families stay 26.
     // v0.50.0 (RE-P2, +2 exact): home-scout.mail_invitation_opened + .homeowner_signup_requested, so 390 → 392, 382 → 384, families stay 26.
-    assert.equal(Object.keys(pkg.EXACT_REGISTRY).length, 392);
-    assert.equal(pkg.listActiveSignalTypes().length, 384);
+    assert.equal(Object.keys(pkg.EXACT_REGISTRY).length, 393);
+    assert.equal(pkg.listActiveSignalTypes().length, 385);
     assert.equal(Object.keys(pkg.FAMILY_REGISTRY).length, 26);
   });
 

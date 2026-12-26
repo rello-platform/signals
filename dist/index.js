@@ -1953,6 +1953,16 @@ var EXACT_REGISTRY = {
     goalShiftSemantics: true,
     lifecycle: "active"
   },
+  // The bank-statement share's "please call me" (Platform 6278). PathfinderPro sends it and Rello refused it as
+  // unregistered, so nobody was told. Every axis as its sister pathfinder-pro.borrower_interest.
+  "pathfinder-pro.bankstatement_scenario_borrower_interest": {
+    type: "pathfinder-pro.bankstatement_scenario_borrower_interest",
+    weight: 7,
+    category: "READINESS",
+    priority: "HIGH",
+    goalShiftSemantics: true,
+    lifecycle: "active"
+  },
   "pathfinder-pro.borrower_interest": {
     type: "pathfinder-pro.borrower_interest",
     weight: 7,

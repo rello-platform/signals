@@ -266,6 +266,7 @@ export type ExactCanonicalSignalType =
   | "pathfinder-pro.agent_partner.captured"
   | "pathfinder-pro.attendee_reclassified"
   | "pathfinder-pro.bankstatement_lead_saved"
+  | "pathfinder-pro.bankstatement_scenario_borrower_interest"
   | "pathfinder-pro.borrower_interest"
   | "pathfinder-pro.credit_pull.consent_captured"
   | "pathfinder-pro.credit_pull.failed"
