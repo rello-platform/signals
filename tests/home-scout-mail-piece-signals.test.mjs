@@ -210,10 +210,10 @@ describe("home-scout.homeowner_net_sheet_viewed · optional balanceState", () =>
 });
 
 describe("the registry grew by exactly the two RE-P2 keys", () => {
-  it("🔴 390 → 392 exact, 382 → 384 active, families unchanged at 26", () => {
-    assert.equal(Object.keys(EXACT_REGISTRY).length, 392);
-    assert.equal(listActiveSignalTypes().length, 384);
+  it("🔴 390 → 392 exact, 382 → 384 active, families unchanged at 26; v0.51.0 393 / 385", () => {
+    assert.equal(Object.keys(EXACT_REGISTRY).length, 393);
+    assert.equal(listActiveSignalTypes().length, 385);
     assert.equal(Object.keys(FAMILY_REGISTRY).length, 26);
-    assert.equal(keyset().exactKeys.length, 384);
+    assert.equal(keyset().exactKeys.length, 385);
   });
 });

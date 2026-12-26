@@ -2,6 +2,15 @@
 
 Release notes before v0.41.0 live in the commit messages of each version's PR (`git log --oneline`); this file starts at the version below.
 
+## v0.51.0
+
+A bank-statement buyer's "please call me" (Platform KA prompt 6278). Not tagged: the Platform KA tags after the audit.
+
+- Why: PathfinderPro sends `pathfinder-pro.bankstatement_scenario_borrower_interest` (`src/lib/signal-emitter.ts`), and Rello throws `UnregisteredSignalTypeError` for a type no registry entry names, so the loan officer was not told.
+- Registers it (exact, active; `READINESS`, weight 7, `HIGH`, `goalShiftSemantics: true`), every axis as `pathfinder-pro.borrower_interest`. No `pfp.` spelling: PathfinderPro never sent one.
+- Counts: exact registry 392 → 393, active keys and `dist/signal-registry-keyset.json` exactKeys 384 → 385, family prefixes unchanged at 26.
+- Consumers today: none. Rello re-pins with its 6278 change, which adds it to the borrower-interest handler.
+
 ## v0.50.0
 
 Home Insight for real estate agents, RE-P2 (Platform KA prompt 4395; spec RELLO-HOME-INSIGHT RE-AGENTS-SPEC-261213 revision 14, RE-P2 and the contract table's Signals row). Two new Home Scout signals, an optional mail piece on the homeowner-hub booking request, and an optional balance state on the net-sheet look. Not tagged: the Platform KA tags after the audit.
