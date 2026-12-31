@@ -450,8 +450,8 @@ export type HomeScoutHomeownerNetSheetViewedData = z.infer<
 export const HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE = "home-scout.farm_page_opened" as const;
 
 /**
- * FarmHome.id as Prisma's `cuid()` makes it. Not zod's `.cuid()`: that takes any text that starts with a c and has no
- * space or hyphen, an email address included.
+ * FarmHome.id as Prisma's `cuid()` makes it: a small c and exactly 24 small letters or digits. Not zod's `.cuid()`:
+ * zod 4.4.3 also takes a capital C and shorter ones, such as C123456.
  */
 const FARM_HOME_ID = /^c[a-z0-9]{24}$/;
 

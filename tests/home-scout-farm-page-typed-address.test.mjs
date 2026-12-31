@@ -48,7 +48,8 @@ describe("home-scout.farm_page_opened by a typed web address", () => {
     for (const farmHomeId of [
       "Ava Example",
       "ava@example.test",
-      "caroline@example.test", // zod's own .cuid() takes this one
+      "caroline@example.test",
+      "C123456", // zod's own .cuid() takes this one
       "cedar",
       "1482 E Maple Hollow Dr",
       "1482-maple",
