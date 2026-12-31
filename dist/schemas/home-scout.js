@@ -218,6 +218,7 @@ var homeScoutHomeownerNetSheetViewedDataSchema = z.object({
   balanceState: z.enum(["entered", "not_entered", "cleared"]).optional()
 }).strict();
 var HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE = "home-scout.farm_page_opened";
+var FARM_HOME_ID = /^c[a-z0-9]{24}$/;
 var homeScoutFarmPageOpenedDataSchema = z.union([
   z.object({
     openedAt: z.string().datetime(),
@@ -225,7 +226,7 @@ var homeScoutFarmPageOpenedDataSchema = z.union([
   }).strict(),
   z.object({
     openedAt: z.string().datetime(),
-    farmHomeId: z.string().min(1),
+    farmHomeId: z.string().regex(FARM_HOME_ID),
     openedBy: z.literal("address")
   }).strict()
 ]);

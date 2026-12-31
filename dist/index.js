@@ -898,7 +898,7 @@ var EXACT_REGISTRY = {
   // pathfinder-pro.activity.*), the spoke-emitted LEADLESS signals: SYSTEM, weight 1,
   // goalShiftSemantics false, no priority (weight-band LOW), active, no `tier`.
   // Strict payload `homeScoutFarmPageOpenedDataSchema`: the page token (a scan), or since
-  // v0.52.0 the home's id and `openedBy: "address"` (its printed web address, typed). Both
+  // v0.52.0 the home's id and `openedBy: "address"` (opened by its printed web address). Both
   // are as anonymous, so both stay on this one key and every axis above holds for both.
   "home-scout.farm_page_opened": {
     type: "home-scout.farm_page_opened",
@@ -4533,6 +4533,7 @@ var homeScoutHomeownerNetSheetViewedDataSchema = z3.object({
   balanceState: z3.enum(["entered", "not_entered", "cleared"]).optional()
 }).strict();
 var HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE = "home-scout.farm_page_opened";
+var FARM_HOME_ID = /^c[a-z0-9]{24}$/;
 var homeScoutFarmPageOpenedDataSchema = z3.union([
   z3.object({
     openedAt: z3.string().datetime(),
@@ -4540,7 +4541,7 @@ var homeScoutFarmPageOpenedDataSchema = z3.union([
   }).strict(),
   z3.object({
     openedAt: z3.string().datetime(),
-    farmHomeId: z3.string().min(1),
+    farmHomeId: z3.string().regex(FARM_HOME_ID),
     openedBy: z3.literal("address")
   }).strict()
 ]);

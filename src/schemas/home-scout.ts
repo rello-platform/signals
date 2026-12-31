@@ -435,16 +435,25 @@ export type HomeScoutHomeownerNetSheetViewedData = z.infer<
 //   pageToken  the page's token (FarmHome.pageToken, the `{token}` in the URL);
 //              Rello finds the FarmHome by it, in the ApiKey's tenant
 //
-// the home's printed web address, typed (v0.52.0):
+// the home's web address (v0.52.0): opened by its printed address, not by the code:
 //   openedAt    as above
-//   farmHomeId  the FarmHome Rello's address lookup answered with. Home Scout has no
-//               page token here: Rello never gives it the code of a typed page
-//   openedBy    "address". Rello records it as a typed visit, never as a scan
+//   farmHomeId  Rello's FarmHome.id: Prisma's cuid(), "c" and 24 small letters or
+//               digits, and nothing else. A name, an email, a street or what was typed
+//               has another shape and is refused
+//   openedBy    "address": this opening is not a scan
+// Rello reads this form from its own change of the same work on (Home Insight KA 2552,
+// part b). A Rello before that records no visit for it.
 //
 // Both `.strict()`: a lead, tenant, contact, owner name, farm or parcel id is refused,
-// so an opening can never be turned into an identity claim on the wire. What was typed
-// is refused too, and the two never mix: no code on a typed opening.
+// so an opening can never be turned into an identity claim on the wire. There is no
+// field for what was typed, and the two never mix: no code beside a home's id.
 export const HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE = "home-scout.farm_page_opened" as const;
+
+/**
+ * FarmHome.id as Prisma's `cuid()` makes it. Not zod's `.cuid()`: that takes any text that starts with a c and has no
+ * space or hyphen, an email address included.
+ */
+const FARM_HOME_ID = /^c[a-z0-9]{24}$/;
 
 export const homeScoutFarmPageOpenedDataSchema = z.union([
   z
@@ -456,7 +465,7 @@ export const homeScoutFarmPageOpenedDataSchema = z.union([
   z
     .object({
       openedAt: z.string().datetime(),
-      farmHomeId: z.string().min(1),
+      farmHomeId: z.string().regex(FARM_HOME_ID),
       openedBy: z.literal("address"),
     })
     .strict(),

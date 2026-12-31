@@ -7,7 +7,7 @@ import * as pkg from "../dist/index.js";
 
 const { homeScoutFarmPageOpenedDataSchema, EXACT_REGISTRY } = pkg;
 const AT = "2026-12-31T15:04:05.000Z";
-const TYPED = { openedAt: AT, farmHomeId: "cmhome0000000000000000001", openedBy: "address" };
+const TYPED = { openedAt: AT, farmHomeId: "cmja1b2c3000008l4f7g8h9k2", openedBy: "address" };
 const CODE = { openedAt: AT, pageToken: "q3VxH9cJ2mWb7sLk4TzR1A" };
 const ok = (v) => homeScoutFarmPageOpenedDataSchema.safeParse(v).success;
 
@@ -42,7 +42,33 @@ describe("home-scout.farm_page_opened by a typed web address", () => {
     assert.equal(ok({ ...TYPED, openedAt: "2026-12-31" }), false, "a day");
   });
 
-  it("🔴 refuses what was typed, and anything that could name the person or route to a lead", () => {
+  it("🔴 takes only the shape of a home's id: no name, email, street, typed address or page token goes through it", () => {
+    assert.equal(ok(TYPED), true);
+    assert.equal(TYPED.farmHomeId.length, 25);
+    for (const farmHomeId of [
+      "Ava Example",
+      "ava@example.test",
+      "caroline@example.test", // zod's own .cuid() takes this one
+      "cedar",
+      "1482 E Maple Hollow Dr",
+      "1482-maple",
+      CODE.pageToken,
+      "fh_1",
+      TYPED.farmHomeId.toUpperCase(),
+      `C${TYPED.farmHomeId.slice(1)}`,
+      `d${TYPED.farmHomeId.slice(1)}`,
+      TYPED.farmHomeId.slice(0, 24),
+      `${TYPED.farmHomeId}a`,
+      ` ${TYPED.farmHomeId}`,
+      `${TYPED.farmHomeId}\n`,
+      `${TYPED.farmHomeId.slice(0, 24)}-`,
+      `${TYPED.farmHomeId}\nAva Example`,
+    ]) {
+      assert.equal(ok({ ...TYPED, farmHomeId }), false, `accepted ${JSON.stringify(farmHomeId)}`);
+    }
+  });
+
+  it("🔴 has no field for what was typed, nor for anything that could name the person or route to a lead", () => {
     assert.equal(ok(TYPED), true);
     for (const extra of ["typed", "webAddress", "address", "street", "leadId", "tenantId", "email", "phone", "ownerName", "farmId", "parcelKey", "agentSlug"]) {
       assert.equal(ok({ ...TYPED, [extra]: "x" }), false, `accepted ${extra}`);
