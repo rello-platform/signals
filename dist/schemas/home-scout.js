@@ -218,10 +218,17 @@ var homeScoutHomeownerNetSheetViewedDataSchema = z.object({
   balanceState: z.enum(["entered", "not_entered", "cleared"]).optional()
 }).strict();
 var HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE = "home-scout.farm_page_opened";
-var homeScoutFarmPageOpenedDataSchema = z.object({
-  openedAt: z.string().datetime(),
-  pageToken: z.string().min(1)
-}).strict();
+var homeScoutFarmPageOpenedDataSchema = z.union([
+  z.object({
+    openedAt: z.string().datetime(),
+    pageToken: z.string().min(1)
+  }).strict(),
+  z.object({
+    openedAt: z.string().datetime(),
+    farmHomeId: z.string().min(1),
+    openedBy: z.literal("address")
+  }).strict()
+]);
 var HOME_SCOUT_FARM_PAGE_SAVED_SIGNAL_TYPE = "home-scout.farm_page_saved";
 var homeScoutFarmPageSavedDataSchema = z.object({
   savedAt: z.string().datetime(),

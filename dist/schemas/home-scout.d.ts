@@ -348,10 +348,14 @@ declare const homeScoutHomeownerNetSheetViewedDataSchema: z.ZodObject<{
 }, z.core.$strict>;
 type HomeScoutHomeownerNetSheetViewedData = z.infer<typeof homeScoutHomeownerNetSheetViewedDataSchema>;
 declare const HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE: "home-scout.farm_page_opened";
-declare const homeScoutFarmPageOpenedDataSchema: z.ZodObject<{
+declare const homeScoutFarmPageOpenedDataSchema: z.ZodUnion<readonly [z.ZodObject<{
     openedAt: z.ZodString;
     pageToken: z.ZodString;
-}, z.core.$strict>;
+}, z.core.$strict>, z.ZodObject<{
+    openedAt: z.ZodString;
+    farmHomeId: z.ZodString;
+    openedBy: z.ZodLiteral<"address">;
+}, z.core.$strict>]>;
 type HomeScoutFarmPageOpenedData = z.infer<typeof homeScoutFarmPageOpenedDataSchema>;
 declare const HOME_SCOUT_FARM_PAGE_SAVED_SIGNAL_TYPE: "home-scout.farm_page_saved";
 declare const homeScoutFarmPageSavedDataSchema: z.ZodObject<{

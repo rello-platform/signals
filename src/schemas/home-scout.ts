@@ -426,21 +426,41 @@ export type HomeScoutHomeownerNetSheetViewedData = z.infer<
 // agent's farm, opened from the mailer's QR code.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// `home-scout.farm_page_opened` — a scan opened the page. ANONYMOUS: the token and
+// `home-scout.farm_page_opened` — somebody opened the page. ANONYMOUS: which page and
 // the time, nothing that names the person, and no lead on the envelope (leadless).
+// One of two payloads, by how it was opened:
+//
+// a scan of the code (or its link):
 //   openedAt   ISO-8601 UTC instant Home Scout served the page
 //   pageToken  the page's token (FarmHome.pageToken, the `{token}` in the URL);
 //              Rello finds the FarmHome by it, in the ApiKey's tenant
-// `.strict()`: a lead, tenant, contact, owner name, farm or parcel id is refused,
-// so a scan can never be turned into an identity claim on the wire.
+//
+// the home's printed web address, typed (v0.52.0):
+//   openedAt    as above
+//   farmHomeId  the FarmHome Rello's address lookup answered with. Home Scout has no
+//               page token here: Rello never gives it the code of a typed page
+//   openedBy    "address". Rello records it as a typed visit, never as a scan
+//
+// Both `.strict()`: a lead, tenant, contact, owner name, farm or parcel id is refused,
+// so an opening can never be turned into an identity claim on the wire. What was typed
+// is refused too, and the two never mix: no code on a typed opening.
 export const HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE = "home-scout.farm_page_opened" as const;
 
-export const homeScoutFarmPageOpenedDataSchema = z
-  .object({
-    openedAt: z.string().datetime(),
-    pageToken: z.string().min(1),
-  })
-  .strict();
+export const homeScoutFarmPageOpenedDataSchema = z.union([
+  z
+    .object({
+      openedAt: z.string().datetime(),
+      pageToken: z.string().min(1),
+    })
+    .strict(),
+  z
+    .object({
+      openedAt: z.string().datetime(),
+      farmHomeId: z.string().min(1),
+      openedBy: z.literal("address"),
+    })
+    .strict(),
+]);
 
 export type HomeScoutFarmPageOpenedData = z.infer<typeof homeScoutFarmPageOpenedDataSchema>;
 
