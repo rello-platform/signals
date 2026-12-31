@@ -2,6 +2,17 @@
 
 Release notes before v0.41.0 live in the commit messages of each version's PR (`git log --oneline`); this file starts at the version below.
 
+## v0.52.0
+
+A farm home's page opened by its printed web address (Home Insight KA prompt 2552). Not tagged: the Platform KA tags after the audit.
+
+- Why: the mailers will print each home's own web address beside the QR code. A page opened by typing it is not a scan, and Home Scout never has that page's token (Rello gives no code for a typed address), so today's payload can't be sent for it.
+- `homeScoutFarmPageOpenedDataSchema` is now one of two strict payloads: `{ openedAt, pageToken }`, unchanged, or `{ openedAt, farmHomeId, openedBy: "address" }`. They never mix.
+- `farmHomeId` takes only the shape of Rello's FarmHome id (Prisma's `cuid()`: `c` and 24 small letters or digits). There is no field for what was typed, and a name, an email address, a street or a typed address doesn't have that shape.
+- `HomeScoutFarmPageOpenedData` becomes a union of the two. The schema is a `z.union`, so it has no `.shape` and no `.extend`; neither consumer uses either.
+- Every v0.51.0 payload still parses. No key, weight or category changes; the registry counts stay as they were, and only the version line of `dist/signal-registry-keyset.json` moves.
+- Order: Rello re-pins and reads the new payload first, then Home Scout sends it. An older Rello records no visit and no scan for it; the raw payload can still stand in its batch and audit records.
+
 ## v0.51.0
 
 A bank-statement buyer's "please call me" (Platform KA prompt 6278). Not tagged: the Platform KA tags after the audit.

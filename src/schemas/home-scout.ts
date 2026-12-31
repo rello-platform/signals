@@ -426,21 +426,50 @@ export type HomeScoutHomeownerNetSheetViewedData = z.infer<
 // agent's farm, opened from the mailer's QR code.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// `home-scout.farm_page_opened` — a scan opened the page. ANONYMOUS: the token and
+// `home-scout.farm_page_opened` — somebody opened the page. ANONYMOUS: which page and
 // the time, nothing that names the person, and no lead on the envelope (leadless).
+// One of two payloads, by how it was opened:
+//
+// a scan of the code (or its link):
 //   openedAt   ISO-8601 UTC instant Home Scout served the page
 //   pageToken  the page's token (FarmHome.pageToken, the `{token}` in the URL);
 //              Rello finds the FarmHome by it, in the ApiKey's tenant
-// `.strict()`: a lead, tenant, contact, owner name, farm or parcel id is refused,
-// so a scan can never be turned into an identity claim on the wire.
+//
+// the home's web address (v0.52.0): opened by its printed address, not by the code:
+//   openedAt    as above
+//   farmHomeId  Rello's FarmHome.id: Prisma's cuid(), "c" and 24 small letters or
+//               digits, and nothing else. A name, an email, a street or what was typed
+//               has another shape and is refused
+//   openedBy    "address": this opening is not a scan
+// Rello reads this form from its own change of the same work on (Home Insight KA 2552,
+// part b). A Rello before that records no visit for it.
+//
+// Both `.strict()`: a lead, tenant, contact, owner name, farm or parcel id is refused,
+// so an opening can never be turned into an identity claim on the wire. There is no
+// field for what was typed, and the two never mix: no code beside a home's id.
 export const HOME_SCOUT_FARM_PAGE_OPENED_SIGNAL_TYPE = "home-scout.farm_page_opened" as const;
 
-export const homeScoutFarmPageOpenedDataSchema = z
-  .object({
-    openedAt: z.string().datetime(),
-    pageToken: z.string().min(1),
-  })
-  .strict();
+/**
+ * FarmHome.id as Prisma's `cuid()` makes it: a small c and exactly 24 small letters or digits. Not zod's `.cuid()`:
+ * zod 4.4.3 also takes a capital C and shorter ones, such as C123456.
+ */
+const FARM_HOME_ID = /^c[a-z0-9]{24}$/;
+
+export const homeScoutFarmPageOpenedDataSchema = z.union([
+  z
+    .object({
+      openedAt: z.string().datetime(),
+      pageToken: z.string().min(1),
+    })
+    .strict(),
+  z
+    .object({
+      openedAt: z.string().datetime(),
+      farmHomeId: z.string().regex(FARM_HOME_ID),
+      openedBy: z.literal("address"),
+    })
+    .strict(),
+]);
 
 export type HomeScoutFarmPageOpenedData = z.infer<typeof homeScoutFarmPageOpenedDataSchema>;
 

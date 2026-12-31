@@ -834,7 +834,9 @@ export const EXACT_REGISTRY: Record<ExactCanonicalSignalType, SignalTypeEntry> =
     // any weight. Precedent followed on every axis: home-scout.pfp_intake_dead (and
     // pathfinder-pro.activity.*), the spoke-emitted LEADLESS signals: SYSTEM, weight 1,
     // goalShiftSemantics false, no priority (weight-band LOW), active, no `tier`.
-    // Strict payload `homeScoutFarmPageOpenedDataSchema`.
+    // Strict payload `homeScoutFarmPageOpenedDataSchema`: the page token (a scan), or since
+    // v0.52.0 the home's id and `openedBy: "address"` (opened by its printed web address). Both
+    // are as anonymous, so both stay on this one key and every axis above holds for both.
     "home-scout.farm_page_opened": {
       type: "home-scout.farm_page_opened",
       weight: 1,
